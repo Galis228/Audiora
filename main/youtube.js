@@ -4,6 +4,7 @@
 const { BrowserWindow, session, shell } = require('electron');
 
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+const SIGNIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const REFERRER = 'https://galis228.github.io/Audiora/';
 
 function parseUrl(input) {
@@ -49,11 +50,21 @@ async function signedIn() {
   return c.some((x) => x.name === 'SAPISID' || x.name === '__Secure-3PAPISID' || x.name === 'LOGIN_INFO');
 }
 
+// Several independent signs, since YouTube renames things: the Premium logo
+// in the top bar (data and DOM) and the logged-in flag from ytcfg.
 const ACCOUNT_SCRIPT = `(() => {
   const d = window.ytInitialData;
-  if (!d || !d.topbar) return null;
-  const js = JSON.stringify(d.topbar);
-  return { premium: /YOUTUBE_PREMIUM|PREMIUM_LOGO|premium_logo/i.test(js) };
+  const cfg = window.ytcfg && window.ytcfg.get ? window.ytcfg : null;
+  if (!d && !cfg) return null;
+  const re = /YOUTUBE_PREMIUM|PREMIUM_LOGO|PREMIUM_STANDALONE|premium_logo|yt_premium|youtube_premium/i;
+  let premium = false;
+  try { premium = re.test(JSON.stringify((d && d.topbar) || {})); } catch (e) {}
+  if (!premium) {
+    const logo = document.querySelector('ytd-topbar-logo-renderer, #logo');
+    if (logo && /premium/i.test(logo.innerHTML.slice(0, 20000) + ' ' + (logo.getAttribute('aria-label') || ''))) premium = true;
+  }
+  const loggedIn = cfg ? !!cfg.get('LOGGED_IN') : null;
+  return { premium, loggedIn };
 })()`;
 
 let accountCache = null;
@@ -61,8 +72,13 @@ async function account(fresh) {
   if (!(await signedIn())) { accountCache = { signedIn: false, premium: false }; return accountCache; }
   if (accountCache?.signedIn && !fresh) return accountCache;
   let premium = false;
-  try { premium = !!(await scrape('https://www.youtube.com/?hl=ru', ACCOUNT_SCRIPT, 25000)).premium; } catch { /* unknown → not premium */ }
-  accountCache = { signedIn: true, premium };
+  let loggedIn = true;
+  try {
+    const r = await scrape('https://www.youtube.com/?hl=ru', ACCOUNT_SCRIPT, 25000);
+    premium = !!r.premium;
+    if (r.loggedIn === false) loggedIn = false; // cookies left over from an expired session
+  } catch { /* unknown → not premium */ }
+  accountCache = { signedIn: loggedIn, premium };
   return accountCache;
 }
 
@@ -76,6 +92,9 @@ function signIn() {
     webPreferences: { session: getSession(), sandbox: true, contextIsolation: true },
   });
   signInWin = w;
+  // Google blocks sign-in in apps it sees as embedded Chromium ("this browser
+  // may not be secure"); with a Firefox user agent the normal form is shown.
+  w.webContents.setUserAgent(SIGNIN_UA);
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   w.done = new Promise((resolve) => {
     const check = async (_e, url) => {
@@ -84,7 +103,7 @@ function signIn() {
     w.webContents.on('did-navigate', check);
     w.on('closed', async () => { signInWin = null; resolve(await account(true)); });
   });
-  w.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&hl=ru&continue=' + encodeURIComponent('https://www.youtube.com/'), { userAgent: DESKTOP_UA });
+  w.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&hl=ru&continue=' + encodeURIComponent('https://www.youtube.com/'), { userAgent: SIGNIN_UA });
   return w.done;
 }
 

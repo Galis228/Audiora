@@ -152,11 +152,64 @@ function renderCatalog() {
   const grid = $('#catGrid');
   grid.innerHTML = cat.items.map((it, i) => {
     const inLib = lib.books.some((b) => (it.yt ? b.id === ytBookId(it) : b.catalogId === it.id));
-    return `<button class="card" data-i="${i}"><div class="cover" style="background-image:${cssUrl(it.cover)}"></div>
+    return `<button class="card" data-i="${i}"><div class="cover" data-cov="${i}"></div>
       ${inLib ? `<span class="badge done">✓ ${esc(t('В библиотеке'))}</span>` : it.runtime ? `<span class="badge">${esc(it.runtime)}</span>` : ''}
       <div class="t">${esc(it.title)}</div><div class="a">${esc(it.author || '')}</div></button>`;
   }).join('');
+  grid.querySelectorAll('[data-cov]').forEach((el) => {
+    const it = cat.items[+el.dataset.cov];
+    paintCover(el, { title: it.title });
+    covObserver.observe(el);
+  });
 }
+
+/* Covers load lazily and fall back: archive.org's image service is slow or
+   unreachable on some networks, so try it, then Google Books, and keep the
+   generated cover if both fail. */
+const covCache = new Map(); // key -> url | '' (none)
+function loadImage(url, ms = 9000) {
+  return new Promise((res) => {
+    if (!url) return res(false);
+    const img = new Image();
+    const tm = setTimeout(() => { img.src = ''; res(false); }, ms);
+    img.onload = () => { clearTimeout(tm); res(img.naturalWidth > 2); };
+    img.onerror = () => { clearTimeout(tm); res(false); };
+    img.src = url;
+  });
+}
+async function findCover(it) {
+  const key = (it.yt ? 'yt:' : 'ia:') + it.id;
+  if (covCache.has(key)) return covCache.get(key);
+  const p = (async () => {
+    if (await loadImage(it.cover)) return it.cover;
+    if (!it.yt && it.id) {
+      const alt = `https://archive.org/download/${encodeURIComponent(it.id)}/__ia_thumb.jpg`;
+      if (await loadImage(alt)) return alt;
+    }
+    if (it.title && !it.yt) {
+      const r = await api.metaSearch({ title: it.title.replace(/\s*[([].*$/, ''), author: it.author || '' }).catch(() => null);
+      const x = Array.isArray(r) && r.find((i) => i.thumb);
+      if (x && await loadImage(x.thumb)) return x.thumb;
+    }
+    return '';
+  })();
+  covCache.set(key, p);
+  const url = await p;
+  covCache.set(key, url);
+  return url;
+}
+const covObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    covObserver.unobserve(e.target);
+    const it = cat.items[+e.target.dataset.cov];
+    if (!it) continue;
+    const el = e.target;
+    findCover(it).then((url) => {
+      if (url && el.isConnected && cat.items[+el.dataset.cov] === it) { it.cover = url; paintCover(el, { cover: url }); }
+    });
+  }
+}, { rootMargin: '300px' });
 $('#catGrid').addEventListener('click', (e) => {
   const c = e.target.closest('[data-i]');
   if (!c) return;
@@ -175,7 +228,8 @@ $('#catGrid').addEventListener('click', (e) => {
 let catItem = null;
 async function openCatalogItem(it) {
   catItem = { ...it, tracks: null };
-  $('#ciCover').style.backgroundImage = cssUrl(it.cover);
+  paintCover($('#ciCover'), { title: it.title });
+  findCover(it).then((url) => { if (url && catItem && catItem.id === it.id) paintCover($('#ciCover'), { cover: url }); });
   $('#ciTitle').textContent = it.title;
   $('#ciAuthor').textContent = [it.author, it.language].filter(Boolean).join(' · ');
   $('#ciDesc').textContent = it.description || '';
