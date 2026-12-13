@@ -238,7 +238,7 @@ function createWindow() {
     minWidth: 820,
     minHeight: 560,
     backgroundColor: '#14161b',
-    title: 'Аудиокниги',
+    title: 'Сказитель',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {

@@ -1,5 +1,5 @@
 {
-  "name": "slushai",
+  "name": "skazitel",
   "version": "1.0.0",
   "description": "Плеер аудиокниг для Windows",
   "main": "main.js",
@@ -18,16 +18,16 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
   },
-  "productName": "Slushai",
+  "productName": "Skazitel",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Galis228/Slushai.git"
+    "url": "https://github.com/Galis228/Skazitel.git"
   },
   "build": {
-    "appId": "io.github.galis228.slushai",
-    "productName": "Slushai",
-    "executableName": "Slushai",
-    "artifactName": "Slushai-Setup-${version}.${ext}",
+    "appId": "io.github.galis228.skazitel",
+    "productName": "Skazitel",
+    "executableName": "Skazitel",
+    "artifactName": "Skazitel-Setup-${version}.${ext}",
     "files": [
       "main.js",
       "preload.js",
@@ -55,14 +55,14 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Слушай",
+      "shortcutName": "Сказитель",
       "deleteAppDataOnUninstall": false
     },
     "publish": [
       {
         "provider": "github",
         "owner": "Galis228",
-        "repo": "Slushai",
+        "repo": "Skazitel",
         "releaseType": "release"
       }
     ]
