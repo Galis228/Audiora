@@ -24,6 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # electron-builder sometimes uploads into two releases with the same tag at once
+      # (one gets the installer and latest.yml, the other only the blockmap). A version
+      # counts as released only when the published release carries latest.yml; if a draft
+      # already has everything, it is just repaired and published without a rebuild.
       - name: Check whether this version is already released
         id: ver
         shell: bash
@@ -32,31 +36,60 @@ jobs:
         run: |
           v="v$(node -p "require('./package.json').version")"
           echo "tag=$v" >> "$GITHUB_OUTPUT"
-          if [ "$(gh release view "$v" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+          rels=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name==\"$v\") | \"\(.draft) \([.assets[].name] | index(\"latest.yml\") != null)\"")
+          if echo "$rels" | grep -q '^false true$'; then
             echo "Release $v already exists, nothing to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif echo "$rels" | grep -q '^true true$'; then
+            echo "A draft of $v already has the installer; only publishing it."
+            echo "repair=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@v4
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.skip != 'true' && steps.ver.outputs.repair != 'true'
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.skip != 'true' && steps.ver.outputs.repair != 'true'
 
       - name: Build and publish
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.skip != 'true' && steps.ver.outputs.repair != 'true'
         run: npx electron-builder --win nsis --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # electron-builder uploads everything into a draft release first;
       # publishing it creates the tag and makes the update visible to the app.
+      # If the upload was split across duplicate releases, keep the one with
+      # latest.yml, move the other files into it and delete the duplicates.
       - name: Publish release
         if: steps.ver.outputs.skip != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ steps.ver.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/releases"
+          ids=$(gh api "$api?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .id")
+          good=""
+          for id in $ids; do
+            if [ "$(gh api "$api/$id" --jq '[.assets[].name] | index("latest.yml") != null')" = "true" ]; then good=$id; fi
+          done
+          if [ -z "$good" ]; then echo "No release of $TAG has latest.yml"; exit 1; fi
+          have=$(gh api "$api/$good" --jq '.assets[].name')
+          mkdir -p extra
+          for id in $ids; do
+            [ "$id" = "$good" ] && continue
+            gh api "$api/$id" --jq '.assets[] | "\(.id) \(.name)"' | while read -r aid name; do
+              if ! grep -qxF "$name" <<< "$have"; then
+                gh api -H "Accept: application/octet-stream" "$api/assets/$aid" > "extra/$name"
+              fi
+            done
+            gh api -X DELETE "$api/$id"
+          done
+          gh api -X PATCH "$api/$good" -F draft=false -f make_latest=true -f name="${TAG#v}" > /dev/null
+          if [ -n "$(ls -A extra)" ]; then gh release upload "$TAG" extra/* --repo "$GITHUB_REPOSITORY" --clobber; fi
+          echo "Published $TAG"
