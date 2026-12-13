@@ -85,7 +85,12 @@ async function catalogSearch(more = false) {
   if (req !== catReq) return;
   cat.loading = false;
   if (!r || r.error) {
-    $('#catStatus').textContent = t('Каталог недоступен: {x}. Проверьте подключение к интернету.', { x: r?.error || '' });
+    const offline = /ERR_(INTERNET|NAME|TUNNEL|CONNECTION|ADDRESS|NETWORK|PROXY|TIMED_OUT)|ENOTFOUND|ECONN|ETIMEDOUT|fetch failed/i.test(r?.error || '');
+    $('#catStatus').innerHTML = `<div class="empty-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>${offline ? '<path d="M3 3l18 18"/>' : ''}</svg>
+      <b>${esc(offline ? t('Нет связи с каталогом') : t('Каталог не ответил'))}</b>
+      <span>${esc(offline ? t('Проверьте подключение к интернету и попробуйте ещё раз. Книги из вашей библиотеки работают без сети.') : t('Сервер LibriVox или Internet Archive сейчас недоступен. Попробуйте чуть позже.'))}</span>
+      <button class="btn sm" id="catRetry">${esc(t('Повторить'))}</button><small>${esc(r?.error || '')}</small></div>`;
+    $('#catRetry').onclick = () => catalogSearch(more);
     if (!more) $('#catGrid').innerHTML = '';
     return;
   }

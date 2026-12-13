@@ -164,6 +164,7 @@ function initSettingsUI() {
   $('#setBody').addEventListener('input', onBodyInput);
   $('#setBody').addEventListener('change', onBodyChange);
   $('#setBody').addEventListener('click', onBodyClick);
+  $('#setBody').addEventListener('toggle', (e) => { const id = e.target.dataset?.adv; if (id) { if (e.target.open) advOpen.add(id); else advOpen.delete(id); } }, true);
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => { if (!$('#settings').hidden) renderSettingsBody(true); });
 }
 
@@ -194,14 +195,15 @@ function renderSettingsBody(keepScroll) {
   if (setQuery) {
     for (const sec of SETTINGS) {
       const items = sectionItems(sec).filter(matchesQuery);
-      if (items.length) html += `<h3 class="set-group">${esc(t(sec.title))}</h3>` + items.map(rowHtml).join('');
+      if (items.length) html += `<section class="set-card"><h3 class="set-card-h">${esc(t(sec.title))}</h3>${items.map(rowHtml).join('')}</section>`;
     }
+    if (html) html = '<div style="height:14px"></div>' + html;
     if (!html) html = `<div class="set-empty">${esc(t('Ничего не найдено'))}</div>`;
     $('#setTitle').textContent = t('Поиск');
     $('#setResetSection').hidden = true;
   } else {
     const sec = SETTINGS.find((s) => s.id === setSection) || SETTINGS[0];
-    html = sectionItems(sec).map(rowHtml).join('');
+    html = sectionHtml(sec);
     $('#setTitle').textContent = t(sec.title);
     $('#setResetSection').hidden = false;
   }
@@ -209,6 +211,42 @@ function renderSettingsBody(keepScroll) {
   body.querySelectorAll('input[type=range]').forEach(setRangeFill);
   if (keepScroll) body.scrollTop = scroll; else body.scrollTop = 0;
   if (body.querySelector('[data-device]')) refreshDeviceSelect();
+}
+
+/* a section = an intro line, then cards of related settings; rarely used groups fold away */
+const advOpen = new Set();
+function sectionHtml(sec) {
+  const items = sectionItems(sec);
+  const groups = [];
+  for (const it of items) {
+    const g = it.group || '';
+    let cur = groups.find((x) => x.name === g);
+    if (!cur) groups.push((cur = { name: g, adv: !!it.adv, items: [] }));
+    cur.items.push(it);
+  }
+  const card = (g) => `<section class="set-card">${g.name ? `<h3 class="set-card-h">${esc(t(g.name))}</h3>` : ''}${g.items.map(rowHtml).join('')}</section>`;
+  const main = groups.filter((g) => !g.adv), adv = groups.filter((g) => g.adv);
+  return (sec.desc ? `<p class="set-intro">${esc(t(sec.desc))}</p>` : '')
+    + main.map(card).join('')
+    + (adv.length ? `<details class="set-adv" data-adv="${sec.id}" ${advOpen.has(sec.id) ? 'open' : ''}><summary><span>${esc(t('Дополнительно'))}</span><small>${esc(adv.map((g) => t(g.name)).join(', '))}</small></summary>${adv.map(card).join('')}</details>` : '');
+}
+
+const THEME_SWATCH = {
+  dark: ['#15141d', '#1e1d29', '#ece6da'], black: ['#000000', '#141414', '#eeeeee'],
+  light: ['#f1f0f5', '#ffffff', '#1d1b26'], sepia: ['#ece0c8', '#f6ecd8', '#3b2f22'],
+};
+function themePicker(item, v) {
+  const mini = (k) => {
+    const [bg, sf, tx] = THEME_SWATCH[k];
+    return `<span class="tp-mini" style="--tb:${bg};--ts:${sf};--tt:${tx}"><i></i><i></i><i></i><b></b></span>`;
+  };
+  return `<div class="theme-pick" role="radiogroup">${item.options.map(([k, l]) => `<button class="tp ${k === v ? 'on' : ''}" data-set="theme" data-val="${k}" role="radio" aria-checked="${k === v}">
+    ${k === 'system' ? `<span class="tp-split">${mini('light')}${mini('dark')}</span>` : mini(k)}<span class="tp-l">${esc(t(l))}</span></button>`).join('')}</div>`;
+}
+function accentPicker(item, v) {
+  return `<div class="swatches" role="radiogroup">${item.options.map(([k, l]) => k === 'custom'
+    ? `<label class="sw custom ${v === 'custom' ? 'on' : ''}" title="${esc(t(l))}"><input type="color" data-accent-custom value="${esc(S('accentCustom') || '#f0a63c')}"></label>`
+    : `<button class="sw ${k === v ? 'on' : ''}" style="--sw:${ACCENTS[k]}" data-set="accent" data-val="${k}" title="${esc(t(l))}" role="radio" aria-checked="${k === v}"></button>`).join('')}</div>`;
 }
 
 function fmtVal(item, v) {
@@ -228,6 +266,8 @@ function rowHtml(item) {
     case 'bool':
       return row(`<label class="switch"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}><span></span></label>`);
     case 'select':
+      if (k === 'theme') return row(themePicker(item, v), 'block');
+      if (k === 'accent') return row(accentPicker(item, v), 'wide');
       return row(`<select data-k="${k}">${item.options.map(([ov, ol]) => `<option value="${esc(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${esc(t(String(ol)))}</option>`).join('')}</select>`);
     case 'range':
       return row(`<input type="range" data-k="${k}" min="${item.min}" max="${item.max}" step="${item.step}" value="${v}"><output data-out="${k}">${esc(fmtVal(item, v))}</output>`, 'range-row');
@@ -238,10 +278,10 @@ function rowHtml(item) {
     case 'time':
       return row(`<input type="time" data-k="${k}" value="${esc(v)}">`);
     case 'folder':
-      return row(`<span class="path" title="${esc(v)}">${esc(v || '—')}</span><button class="btn sm" data-folder="${k}">${esc(t('Изменить…'))}</button>`, 'wide');
+      return row(`<span class="path" title="${esc(v)}">&lrm;${esc(v || '—')}&lrm;</span><button class="btn sm" data-folder="${k}">${esc(t('Изменить…'))}</button>`, 'wide');
     case 'folders': {
       const list = v || [];
-      return row(`<div class="set-list">${list.map((p, i) => `<div class="set-li"><span class="path" title="${esc(p)}">${esc(p)}</span><button class="icon-btn" data-del-folder="${i}" title="${esc(t('Убрать'))}">${ICON.x}</button></div>`).join('') || `<div class="muted">${esc(t('Папки ещё не добавлены'))}</div>`}<button class="btn sm" data-add-folder="${k}">${ICON.folder}${esc(t('Добавить папку…'))}</button></div>`, 'block');
+      return row(`<div class="set-list">${list.map((p, i) => `<div class="set-li"><span class="path" title="${esc(p)}">&lrm;${esc(p)}&lrm;</span><button class="icon-btn" data-del-folder="${i}" title="${esc(t('Убрать'))}">${ICON.x}</button></div>`).join('') || `<div class="muted">${esc(t('Папки ещё не добавлены'))}</div>`}<button class="btn sm" data-add-folder="${k}">${ICON.folder}${esc(t('Добавить папку…'))}</button></div>`, 'block');
     }
     case 'list': {
       const ents = Object.entries(v || {});
@@ -325,6 +365,11 @@ function onBodyInput(e) {
     setS('eqBands', bands);
   }
   if (el.dataset.k && el.type === 'color') setS(el.dataset.k, el.value);
+  if (el.dataset.accentCustom !== undefined) {
+    setS('accentCustom', el.value);
+    if (S('accent') !== 'custom') setS('accent', 'custom');
+    $$('#setBody .sw').forEach((x) => x.classList.toggle('on', x.classList.contains('custom')));
+  }
 }
 
 function onBodyChange(e) {
@@ -351,6 +396,7 @@ async function onBodyClick(e) {
   const t0 = e.target.closest('button');
   if (!t0) return;
   const d = t0.dataset;
+  if (d.set) { setS(d.set, d.val); renderSettingsBody(true); return; }
   if (d.clear) { setS(d.clear, ''); renderSettingsBody(true); }
   if (d.folder) {
     const p = await api.pickFolder(t('Выберите папку'), S(d.folder));

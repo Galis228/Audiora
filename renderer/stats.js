@@ -211,10 +211,15 @@ function renderStats() {
   $('#chart30').innerHTML = bars.map(({ v, x }) => `<div class="b${goal && v >= goal ? ' goal' : ''}" title="${esc(dateStr(x))}: ${esc(fmtLong(v))}"><i style="height:${(v / max) * 100}%"></i><span>${x.getDate()}</span></div>`).join('')
     + (goal ? `<div class="goal-line" style="bottom:calc(${(goal / max) * 100}% * 0.86 + 18px)"></div>` : '');
 
+  $('#chart30').classList.toggle('is-empty', bars.every((b) => !b.v));
+  $('#chart30').dataset.empty = t('Здесь появятся ваши минуты, как только вы начнёте слушать');
+
   // hours of the day
   const hours = Array(24).fill(0);
   for (const day of Object.values(s.days)) for (const [h, v] of Object.entries(day.hours || {})) hours[h] += v;
   const hmax = Math.max(1, ...hours);
+  $('#chartHours').classList.toggle('is-empty', hours.every((v) => !v));
+  $('#chartHours').dataset.empty = t('Покажет, в какое время дня вы слушаете чаще');
   $('#chartHours').innerHTML = hours.map((v, h) => `<div class="b" title="${h}:00 — ${esc(fmtLong(v))}"><i style="height:${(v / hmax) * 100}%"></i><span>${h % 3 === 0 ? h : ''}</span></div>`).join('');
 
   // achievements

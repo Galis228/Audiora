@@ -223,3 +223,47 @@ const SETTINGS = [
 
 const SETTINGS_INDEX = new Map(SETTINGS.flatMap((s) => s.items.map((i) => [i.key, i])));
 const DEFAULTS = Object.fromEntries([...SETTINGS_INDEX].filter(([, i]) => i.type !== 'action').map(([k, i]) => [k, i.def]));
+
+/* ---------- layout of the settings window: short intros, groups and the "advanced" fold ---------- */
+const SECTION_DESC = {
+  general: 'Язык, поведение окна, обновления и перенос настроек.',
+  look: 'Тема, цвета, шрифты и что показывать на экране.',
+  player: 'Перемотка, время, скорость и что происходит в конце книги.',
+  sound: 'Эквалайзер, голос, тишина, фон и объёмный звук.',
+  sleep: 'Таймер сна и режим «Перед сном».',
+  autopause: 'Когда Audiora сама ставит книгу на паузу.',
+  library: 'Папки с книгами и как они показываются.',
+  stats: 'Цель на день и напоминания.',
+  tts: 'Голоса Windows для чтения EPUB, FB2 и TXT.',
+  online: 'Каталог бесплатных книг, YouTube и подкасты.',
+  keys: 'Нажмите на сочетание, а затем на новые клавиши.',
+};
+const SETTINGS_GROUPS = {
+  general: [['Запуск и язык', ['lang', 'startView']], ['Окно', ['closeToTray', 'startMini']], ['Уведомления', ['notifications', 'confirmRemove']], ['Обновления', ['autoUpdate', 'updateNow']], ['Перенос на другой компьютер', ['exportTheme']]],
+  look: [['Тема и цвет', ['theme', 'accent', 'accentCustom', 'accentFromCover']], ['Текст и масштаб', ['font', 'fontCustom', 'fontSize', 'zoom', 'density']], ['Библиотека', ['cardSize', 'coverShape', 'showBadges', 'showCardProgress', 'showAuthor', 'showHero']], ['Плеер', ['visualizer', 'playerBg', 'animations', 'barTime', 'barSpeed']], ['Свои цвета', ['customBg', 'customSurface', 'customText', 'radius']], ['Что показывать', ['navTabs', 'playerTools', 'sideTabs']]],
+  player: [['Перемотка', ['back', 'fwd', 'holdScrub', 'whatWasSec', 'prevThreshold', 'replayRate']], ['Время и прогресс', ['seekMode', 'timeRight', 'endClock', 'forecast', 'chapterMarks', 'leftWithSpeed']], ['Скорость', ['defaultSpeed', 'speedPerBook', 'narratorSpeeds', 'speedStep']], ['Конец книги', ['onFinish', 'finishedAt']], ['Откат и громкость', ['rewindAfterPause', 'rewindAfterLong', 'volumeStep']]],
+  sound: [['Вывод', ['device', 'mono']], ['Голос', ['eqPreset', 'eqBands', 'voiceBoost', 'voiceBoostAmount', 'normalize']], ['Тишина', ['skipSilence', 'silenceThreshold', 'silenceMin']], ['Атмосфера и пространство', ['ambient', 'ambientVolume', 'ambientWithBook', 'spatial', 'spatialAmount']], ['Тонкая настройка', ['fadeIn', 'fadeInSec', 'balance', 'maxVolume']]],
+  sleep: [['Таймер', ['sleepDefault', 'sleepFade', 'sleepChime', 'sleepExtend', 'sleepBookmark']], ['Автотаймер по вечерам', ['sleepAuto', 'sleepAutoFrom', 'sleepAutoTo', 'sleepAutoMin']], ['Режим «Перед сном»', ['bedTimer', 'bedVolume', 'bedSpeed', 'bedDim']]],
+  autopause: [['Звонки', ['pauseOnCall', 'resumeAfterCall']], ['Разговор рядом', ['pauseOnVoice', 'voiceSensitivity', 'resumeAfterVoice']], ['Наушники и компьютер', ['pauseOnUnplug', 'pauseOnLock']]],
+  library: [['Папки', ['watchFolders', 'watch', 'libraryDir']], ['Отображение', ['defaultView', 'sort', 'hideFinished']], ['Обслуживание', ['autoCovers', 'duplicates']]],
+  stats: [['Цель дня', ['goal', 'goalReminder', 'goalReminderAt']], ['Календарь', ['weekMonday']], ['Данные', ['resetStats']]],
+  tts: [['Голоса', ['ttsVoice_uk', 'ttsVoice_ru', 'ttsVoice_en', 'ttsVoice_other', 'ttsHelp']], ['Чтение', ['ttsTitles', 'ttsParaPause', 'ttsPitch']]],
+  online: [['Каталог', ['catalogLang', 'catalogSource']], ['YouTube и подкасты', ['feedRefresh', 'ytVideo']]],
+  keys: [['Клавиатура', ['keymap']], ['Колесо мыши', ['wheelVolume', 'wheelSpeed', 'wheelSeek']]],
+};
+/* groups that start folded under «Дополнительно» */
+const ADVANCED_GROUPS = new Set(['Свои цвета', 'Что показывать', 'Откат и громкость', 'Тонкая настройка', 'Данные']);
+(() => {
+  const look = SETTINGS.find((s) => s.id === 'look');
+  const ex = look.items.findIndex((i) => i.key === 'exportTheme');
+  if (ex >= 0) SETTINGS.find((s) => s.id === 'general').items.push(...look.items.splice(ex, 1));
+  for (const sec of SETTINGS) {
+    sec.desc = SECTION_DESC[sec.id];
+    const order = [];
+    for (const [g, keys] of SETTINGS_GROUPS[sec.id] || []) for (const k of keys) {
+      const it = sec.items.find((i) => i.key === k);
+      if (it) { it.group = g; it.adv = ADVANCED_GROUPS.has(g); order.push(it); }
+    }
+    sec.items = [...order, ...sec.items.filter((i) => !order.includes(i))];
+  }
+})();
