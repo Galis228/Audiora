@@ -1,0 +1,22 @@
+:root { --accent: #f0a63c; color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; background: #1a1c22; color: #eceae4; overflow: hidden; user-select: none; font-size: 13px; }
+body.light { background: #f6f4ef; color: #1d1f24; }
+.mini { display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 8px 0 12px; box-sizing: border-box; -webkit-app-region: drag; border: 1px solid #ffffff14; }
+body.light .mini { border-color: #00000014; }
+.cover { width: 64px; height: 64px; border-radius: 8px; background: #2a2d35 center/cover no-repeat; flex: none; }
+.info { flex: 1; min-width: 0; }
+.t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c { color: #9a9ca5; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; min-height: 15px; }
+.bar { height: 3px; background: #ffffff1c; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+body.light .bar { background: #0000001c; }
+.bar > div { height: 100%; width: 0; background: var(--accent); }
+.ctl, .win { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
+.win { flex-direction: column; align-self: stretch; justify-content: center; }
+button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+button:hover { background: #ffffff14; }
+body.light button:hover { background: #0000000f; }
+.win button { width: 26px; height: 26px; border-radius: 6px; }
+.win svg { width: 14px; height: 14px; }
+button.play { width: 40px; height: 40px; background: var(--accent); color: #1d1406; }
+button.play svg { fill: currentColor; stroke: none; width: 44%; height: 44%; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

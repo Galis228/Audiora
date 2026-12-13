@@ -1,0 +1,202 @@
+'use strict';
+/* Free catalog: Internet Archive (incl. every LibriVox recording). */
+
+const CLASSICS = {
+  uk: [
+    ['Тарас Шевченко', 'Шевченко OR Shevchenko'], ['Іван Франко', 'Франко OR Franko'], ['Леся Українка', 'Українка OR Ukrainka'],
+    ['Михайло Коцюбинський', 'Коцюбинський OR Kotsiubynsky OR Kotsyubynsky'], ['Іван Нечуй-Левицький', 'Нечуй OR Nechui OR Nechuy'],
+    ['Марко Вовчок', 'Вовчок OR Vovchok'], ['Ольга Кобилянська', 'Кобилянська OR Kobylianska'], ['Панас Мирний', 'Мирний OR Myrnyi OR Myrny'],
+    ['Іван Котляревський', 'Котляревський OR Kotliarevsky'], ['Григорій Квітка-Основ\'яненко', 'Квітка OR Kvitka'],
+    ['Василь Стефаник', 'Стефаник OR Stefanyk'], ['Пантелеймон Куліш', 'Куліш OR Kulish'],
+  ],
+  ru: [
+    ['Александр Пушкин', 'Пушкин OR Pushkin'], ['Николай Гоголь', 'Гоголь OR Gogol'], ['Лев Толстой', 'Толстой OR Tolstoy'],
+    ['Фёдор Достоевский', 'Достоевский OR Dostoyevsky OR Dostoevsky'], ['Антон Чехов', 'Чехов OR Chekhov'], ['Иван Тургенев', 'Тургенев OR Turgenev'],
+    ['Михаил Лермонтов', 'Лермонтов OR Lermontov'], ['Иван Гончаров', 'Гончаров OR Goncharov'], ['Николай Лесков', 'Лесков OR Leskov'],
+    ['Иван Бунин', 'Бунин OR Bunin'], ['Александр Куприн', 'Куприн OR Kuprin'], ['Александр Грибоедов', 'Грибоедов OR Griboyedov'],
+  ],
+  en: [
+    ['Jane Austen', 'Austen'], ['Charles Dickens', 'Dickens'], ['Mark Twain', 'Twain'], ['Arthur Conan Doyle', 'Doyle'],
+    ['Oscar Wilde', 'Wilde'], ['Jules Verne', 'Verne'], ['H. G. Wells', 'Wells'], ['Lewis Carroll', 'Carroll'],
+  ],
+};
+
+const cat = { query: '', lang: null, source: null, author: '', authorLabel: '', page: 1, items: [], total: 0, loading: false, inited: false };
+
+function openCatalog() {
+  if (!cat.inited) {
+    cat.inited = true;
+    cat.lang = S('catalogLang') === 'auto' ? LANG : S('catalogLang');
+    cat.source = S('catalogSource');
+    $('#catLang').value = cat.lang;
+    $$('#catSource button').forEach((b) => b.classList.toggle('active', b.dataset.src === cat.source));
+    renderPresets();
+    catalogSearch();
+  }
+}
+function renderPresets() {
+  const groups = [['uk', 'Українська класика'], ['ru', 'Русская классика'], ['en', 'English classics']];
+  $('#catPresets').innerHTML = groups.map(([l, title]) => `<div class="preset-group"><b>${esc(t(title))}</b>${CLASSICS[l].map(([name, q]) =>
+    `<button class="chip ${cat.author === q ? 'on' : ''}" data-q="${esc(q)}" data-l="${l}" data-name="${esc(name)}">${esc(name)}</button>`).join('')}</div>`).join('');
+}
+$('#catPresets').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-q]');
+  if (!b) return;
+  if (cat.author === b.dataset.q) { cat.author = ''; cat.authorLabel = ''; } else {
+    cat.author = b.dataset.q;
+    cat.authorLabel = b.dataset.name;
+    cat.source = 'archive'; // many classics are outside LibriVox
+    $$('#catSource button').forEach((x) => x.classList.toggle('active', x.dataset.src === 'archive'));
+  }
+  cat.query = '';
+  $('#catSearch').value = '';
+  renderPresets();
+  catalogSearch();
+});
+$('#catSource').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-src]');
+  if (!b) return;
+  cat.source = b.dataset.src;
+  $$('#catSource button').forEach((x) => x.classList.toggle('active', x === b));
+  catalogSearch();
+});
+$('#catLang').addEventListener('change', (e) => { cat.lang = e.target.value; catalogSearch(); });
+$('#catSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') catalogQuery(e.target.value.trim()); });
+$('#catGo').addEventListener('click', () => catalogQuery($('#catSearch').value.trim()));
+$('#catMore').addEventListener('click', () => { cat.page++; catalogSearch(true); });
+
+function catalogQuery(q) {
+  cat.inited || openCatalog();
+  cat.query = q;
+  cat.author = '';
+  $('#catSearch').value = q;
+  renderPresets();
+  catalogSearch();
+}
+
+let catReq = 0;
+async function catalogSearch(more = false) {
+  if (!more) { cat.page = 1; cat.items = []; }
+  const req = ++catReq;
+  cat.loading = true;
+  $('#catStatus').innerHTML = `<span class="spinner"></span> ${esc(t('Поиск…'))}`;
+  $('#catMore').hidden = true;
+  const r = await api.catalog.search({ query: cat.query, lang: cat.lang, source: cat.source, page: cat.page, author: cat.author });
+  if (req !== catReq) return;
+  cat.loading = false;
+  if (!r || r.error) {
+    $('#catStatus').textContent = t('Каталог недоступен: {x}. Проверьте подключение к интернету.', { x: r?.error || '' });
+    if (!more) $('#catGrid').innerHTML = '';
+    return;
+  }
+  cat.items = cat.items.concat(r.items);
+  cat.total = r.total;
+  $('#catStatus').textContent = cat.items.length
+    ? t('Найдено: {n}', { n: r.total.toLocaleString(LOCALE) }) + (cat.authorLabel && cat.author ? ' · ' + cat.authorLabel : '')
+    : t('Ничего не найдено. Попробуйте другой язык, «Весь Internet Archive» или другое написание (например, латиницей).');
+  $('#catMore').hidden = cat.items.length >= r.total;
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const grid = $('#catGrid');
+  grid.innerHTML = cat.items.map((it, i) => {
+    const inLib = lib.books.some((b) => b.catalogId === it.id);
+    return `<button class="card" data-i="${i}"><div class="cover" style="background-image:${cssUrl(it.cover)}"></div>
+      ${inLib ? `<span class="badge done">✓ ${esc(t('В библиотеке'))}</span>` : it.runtime ? `<span class="badge">${esc(it.runtime)}</span>` : ''}
+      <div class="t">${esc(it.title)}</div><div class="a">${esc(it.author || '')}</div></button>`;
+  }).join('');
+}
+$('#catGrid').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-i]');
+  if (c) openCatalogItem(cat.items[+c.dataset.i]);
+});
+
+let catItem = null;
+async function openCatalogItem(it) {
+  catItem = { ...it, tracks: null };
+  $('#ciCover').style.backgroundImage = cssUrl(it.cover);
+  $('#ciTitle').textContent = it.title;
+  $('#ciAuthor').textContent = [it.author, it.language].filter(Boolean).join(' · ');
+  $('#ciDesc').textContent = it.description || '';
+  $('#ciTracks').innerHTML = `<div class="list-empty"><span class="spinner"></span></div>`;
+  $('#ciDownload').disabled = true;
+  $('#ciStream').disabled = true;
+  $('#ciLink').onclick = () => api.openExternal(`https://archive.org/details/${encodeURIComponent(it.id)}`);
+  openModal('catItem');
+  const r = await api.catalog.item(it.id);
+  if (catItem?.id !== it.id) return;
+  if (!r || r.error || !r.tracks.length) {
+    $('#ciTracks').innerHTML = `<div class="list-empty">${esc(r?.error ? t('Ошибка: {x}', { x: r.error }) : t('В этой записи нет файлов MP3.'))}</div>`;
+    return;
+  }
+  catItem = { ...it, ...r };
+  if (r.description) $('#ciDesc').textContent = r.description;
+  const total = r.tracks.reduce((s, x) => s + x.duration, 0);
+  const size = r.tracks.reduce((s, x) => s + x.size, 0);
+  $('#ciMeta').textContent = [pl(r.tracks.length, 'chapter'), total && fmtLong(total), size && `${(size / 1048576).toFixed(0)} MB`].filter(Boolean).join(' · ');
+  $('#ciTracks').innerHTML = r.tracks.map((x, i) => `<li><span class="ln">${i + 1}</span><span class="lt">${esc(x.title)}</span><span class="ld">${x.duration ? fmt(x.duration) : ''}</span></li>`).join('');
+  $('#ciDownload').disabled = false;
+  $('#ciStream').disabled = false;
+}
+$('#ciClose').addEventListener('click', () => closeModal('catItem'));
+$('#ciWish').addEventListener('click', () => { if (catItem) addToWishlist(catItem.title, catItem.author, 'archive.org/details/' + catItem.id); });
+$('#ciStream').addEventListener('click', () => {
+  const it = catItem;
+  if (!it?.tracks) return;
+  const id = 'ia-' + hashId(it.id);
+  let b = lib.books.find((x) => x.id === id);
+  if (!b) {
+    b = normalizeBook({
+      id, kind: 'online', catalogId: it.id, path: `https://archive.org/details/${it.id}`, title: it.title, author: it.author, description: it.description || '',
+      cover: it.cover, tracks: it.tracks.map((x) => ({ remote: x.url, title: x.title, duration: x.duration })),
+      duration: it.tracks.reduce((s, x) => s + x.duration, 0), position: { track: 0, time: 0 }, bookmarks: [], addedAt: Date.now(),
+    });
+    lib.books.push(b);
+    localizeCover(b);
+    stats().flags.catalog = true;
+  }
+  closeModal('catItem');
+  openBook(b, true);
+  showPlayer();
+});
+
+const downloads = new Map();
+$('#ciDownload').addEventListener('click', async () => {
+  const it = catItem;
+  if (!it?.tracks || downloads.has(it.id)) return;
+  closeModal('catItem');
+  downloads.set(it.id, { title: it.title, done: 0, total: 1, file: 0, files: it.tracks.length });
+  renderDownloads();
+  const dir = await api.catalog.download({ id: it.id, title: it.title, author: it.author, tracks: it.tracks, cover: it.cover, libraryDir: S('libraryDir') });
+  downloads.delete(it.id);
+  renderDownloads();
+  if (!dir || dir.error) {
+    if (dir?.error !== 'cancelled') toast(t('Не удалось скачать «{x}»: {e}', { x: it.title, e: dir?.error || '' }));
+    return;
+  }
+  stats().flags.catalog = true;
+  const added = await addPaths([dir], { quiet: true });
+  added.forEach((b) => { b.catalogId = it.id; if (!b.description && it.description) b.description = it.description; });
+  persist();
+  toast(t('Скачано: {x}', { x: it.title }), added[0] ? { label: t('Слушать'), run: () => { openBook(added[0], true); showPlayer(); } } : null);
+  notify(t('Скачивание завершено'), it.title);
+  if (view === 'catalog') renderCatalog();
+});
+api.catalog.onProgress((p) => {
+  const d = downloads.get(p.id);
+  if (!d) return;
+  Object.assign(d, p);
+  renderDownloads();
+});
+function renderDownloads() {
+  const box = $('#downloads');
+  box.hidden = !downloads.size;
+  box.innerHTML = [...downloads].map(([id, d]) => `<div class="dl"><div class="dl-t">${esc(d.title)} <small>${d.file}/${d.files}</small></div>
+    <div class="mini"><div style="width:${(d.done / Math.max(1, d.total)) * 100}%"></div></div>
+    <button class="del" data-cancel="${esc(id)}" title="${esc(t('Отменить'))}">${ICON.x}</button></div>`).join('');
+}
+$('#downloads').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-cancel]');
+  if (c) api.catalog.cancel(c.dataset.cancel);
+});

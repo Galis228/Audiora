@@ -1,189 +1,21 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeImage, session, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = require('fs/promises');
-const crypto = require('crypto');
-const { pathToFileURL } = require('url');
+const { fileURLToPath } = require('url');
 const { autoUpdater } = require('electron-updater');
 
-const AUDIO_EXT = new Set(['.mp3', '.m4a', '.m4b', '.aac', '.ogg', '.oga', '.opus', '.flac', '.wav', '.wma', '.webm', '.mka']);
-const IMAGE_NAMES = ['cover', 'folder', 'front', 'album', 'artwork'];
-const IMAGE_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
-const collator = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' });
+const mediaProtocol = require('./main/media-protocol');
+const shellIntegration = require('./main/shell-integration');
+const { scanPaths, isAudio, AUDIO_EXT } = require('./main/scan');
+const services = require('./main/services');
+
+mediaProtocol.registerSchemes();
 
 let win;
-let mm; // music-metadata (ESM)
 const dataDir = () => app.getPath('userData');
 const libFile = () => path.join(dataDir(), 'library.json');
-const coversDir = () => path.join(dataDir(), 'covers');
-
-async function getMM() {
-  if (!mm) mm = await import('music-metadata');
-  return mm;
-}
-
-const idFor = (p) => crypto.createHash('sha1').update(path.resolve(p).toLowerCase()).digest('hex').slice(0, 16);
-const fileUrl = (p) => pathToFileURL(p).href;
-const isAudio = (name) => AUDIO_EXT.has(path.extname(name).toLowerCase());
-
-/* ---------- scanning ---------- */
-
-async function listDir(dir) {
-  try { return await fsp.readdir(dir, { withFileTypes: true }); } catch { return []; }
-}
-
-// Finds folders that directly contain audio files (recursive).
-async function findBookDirs(root, out = [], depth = 0) {
-  if (depth > 8) return out;
-  const entries = await listDir(root);
-  const audio = entries.filter((e) => e.isFile() && isAudio(e.name)).map((e) => path.join(root, e.name));
-  const subdirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => path.join(root, e.name));
-
-  if (audio.length) {
-    audio.sort(collator.compare);
-    const allM4b = audio.length > 1 && audio.every((f) => path.extname(f).toLowerCase() === '.m4b');
-    if (allM4b) audio.forEach((f) => out.push({ kind: 'file', path: f }));
-    else {
-      // Typical layout: Book/CD1, Book/CD2 – merge audio-only subfolders into the book.
-      const extra = [];
-      for (const sd of subdirs) {
-        const sub = await listDir(sd);
-        const subAudio = sub.filter((e) => e.isFile() && isAudio(e.name)).map((e) => path.join(sd, e.name));
-        if (subAudio.length && !sub.some((e) => e.isDirectory())) extra.push(...subAudio.sort(collator.compare));
-        else await findBookDirs(sd, out, depth + 1);
-      }
-      out.push({ kind: 'dir', path: root, files: audio.concat(extra) });
-    }
-    return out;
-  }
-
-  // No audio here: check if all subfolders are "discs" of one book.
-  const discs = [];
-  let onlyDiscs = subdirs.length > 0;
-  for (const sd of subdirs) {
-    const sub = await listDir(sd);
-    const subAudio = sub.filter((e) => e.isFile() && isAudio(e.name));
-    if (subAudio.length && /^(cd|disc|disk|диск|часть|part)\s*\d+/i.test(path.basename(sd)) && !sub.some((e) => e.isDirectory())) {
-      discs.push(...subAudio.map((e) => path.join(sd, e.name)).sort(collator.compare));
-    } else onlyDiscs = false;
-  }
-  if (onlyDiscs && discs.length) {
-    out.push({ kind: 'dir', path: root, files: discs });
-    return out;
-  }
-  for (const sd of subdirs) await findBookDirs(sd, out, depth + 1);
-  return out;
-}
-
-async function findFolderImage(dir) {
-  const entries = await listDir(dir);
-  const imgs = entries.filter((e) => e.isFile() && IMAGE_EXT.includes(path.extname(e.name).toLowerCase()));
-  if (!imgs.length) return null;
-  const preferred = imgs.find((e) => IMAGE_NAMES.includes(path.parse(e.name).name.toLowerCase()));
-  return path.join(dir, (preferred || imgs[0]).name);
-}
-
-async function saveCover(id, picture) {
-  await fsp.mkdir(coversDir(), { recursive: true });
-  const ext = /png/i.test(picture.format) ? '.png' : '.jpg';
-  const p = path.join(coversDir(), id + ext);
-  await fsp.writeFile(p, picture.data);
-  return p;
-}
-
-const tag = (common, ...keys) => {
-  for (const k of keys) {
-    const v = common[k];
-    if (Array.isArray(v) ? v.length : v) return Array.isArray(v) ? v.join(', ') : String(v);
-  }
-  return '';
-};
-
-async function buildBook(entry) {
-  const { parseFile } = await getMM();
-  const id = idFor(entry.path);
-  const files = entry.kind === 'file' ? [entry.path] : entry.files;
-  const tracks = [];
-  let common = {};
-  let picture = null;
-
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    let meta = null;
-    try {
-      meta = await parseFile(f, { duration: false, skipCovers: i > 0, includeChapters: files.length === 1 });
-    } catch { /* unreadable tags – still keep the file */ }
-    if (i === 0 && meta) {
-      common = meta.common;
-      if (meta.common.picture && meta.common.picture.length) picture = meta.common.picture[0];
-    }
-    let duration = meta && meta.format.duration;
-    if (!duration) {
-      try { duration = (await parseFile(f, { duration: true, skipCovers: true })).format.duration; } catch { /* ignore */ }
-    }
-    const t = {
-      path: f,
-      url: fileUrl(f),
-      title: (meta && files.length > 1 && meta.common.title) || path.parse(f).name,
-      duration: duration || 0,
-    };
-    if (files.length === 1 && meta && meta.common.chapters && meta.common.chapters.length > 1) {
-      t.chapters = meta.common.chapters.map((c, n) => ({
-        title: c.title || `Глава ${n + 1}`,
-        start: c.start / (c.timeScale || 1),
-      }));
-    }
-    tracks.push(t);
-  }
-
-  const baseName = entry.kind === 'file' ? path.parse(entry.path).name : path.basename(entry.path);
-  let cover = await findFolderImage(entry.kind === 'file' ? path.dirname(entry.path) : entry.path);
-  if (entry.kind === 'file' && picture) cover = null; // a single m4b should prefer its own embedded art
-  if (!cover && picture) { try { cover = await saveCover(id, picture); } catch { /* ignore */ } }
-
-  // Folder names like "Автор - Название" give author/title when tags are missing.
-  const m = baseName.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-  let title = tag(common, 'album') || (entry.kind === 'file' && tag(common, 'title')) || (m ? m[2] : baseName);
-  // Avoid nonsense album tags like "Unknown"
-  if (/^(unknown|неизвестн)/i.test(title)) title = m ? m[2] : baseName;
-  const author = tag(common, 'albumartist', 'artist') || (m ? m[1] : '') || tag(common, 'composer');
-
-  return {
-    id,
-    path: entry.path,
-    title,
-    author,
-    narrator: tag(common, 'composer') !== author ? tag(common, 'composer') : '',
-    year: common.year || null,
-    cover: cover ? fileUrl(cover) : null,
-    tracks,
-    duration: tracks.reduce((s, t) => s + (t.duration || 0), 0),
-    position: { track: 0, time: 0 },
-    bookmarks: [],
-    speed: null,
-    addedAt: Date.now(),
-    lastPlayed: 0,
-    finished: false,
-  };
-}
-
-async function scanPaths(paths) {
-  const entries = [];
-  for (const p of paths) {
-    let st;
-    try { st = await fsp.stat(p); } catch { continue; }
-    if (st.isDirectory()) await findBookDirs(p, entries);
-    else if (isAudio(p)) entries.push({ kind: 'file', path: p });
-  }
-  const books = [];
-  for (let i = 0; i < entries.length; i++) {
-    win?.webContents.send('scan-progress', { done: i, total: entries.length, name: path.basename(entries[i].path) });
-    try { books.push(await buildBook(entries[i])); } catch (e) { console.error('scan failed', entries[i].path, e); }
-  }
-  win?.webContents.send('scan-progress', { done: entries.length, total: entries.length });
-  return books;
-}
 
 /* ---------- storage ---------- */
 
@@ -194,6 +26,8 @@ function writeLibraryNow() {
   const tmp = libFile() + '.tmp';
   fs.mkdirSync(dataDir(), { recursive: true });
   fs.writeFileSync(tmp, JSON.stringify(pendingData));
+  // keep one previous copy in case something goes wrong
+  try { if (fs.existsSync(libFile())) fs.copyFileSync(libFile(), libFile() + '.bak'); } catch { /* ignore */ }
   fs.renameSync(tmp, libFile());
   pendingData = null;
 }
@@ -214,7 +48,7 @@ function initUpdater() {
   autoUpdater.on('update-not-available', () => setUpdate({ status: 'latest', version: app.getVersion() }));
   autoUpdater.on('download-progress', (p) => setUpdate({ ...updateState, status: 'downloading', percent: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', (i) => setUpdate({ status: 'ready', version: i.version }));
-  autoUpdater.on('error', (e) => setUpdate({ status: 'error', message: String(e && e.message || e).split('\n')[0] }));
+  autoUpdater.on('error', (e) => setUpdate({ status: 'error', message: String((e && e.message) || e).split('\n')[0] }));
 
   const check = () => {
     if (!app.isPackaged) { setUpdate({ status: 'dev' }); return; }
@@ -224,20 +58,35 @@ function initUpdater() {
   ipcMain.handle('update:state', () => updateState);
   ipcMain.handle('update:install', () => {
     try { writeLibraryNow(); } catch { /* ignore */ }
+    app.isQuitting = true;
     autoUpdater.quitAndInstall(false, true);
   });
   ipcMain.handle('app:version', () => app.getVersion());
+}
+
+/* ---------- files opened from Explorer ---------- */
+
+const OPENABLE = new Set([...AUDIO_EXT, '.epub', '.fb2', '.txt', '.zip']);
+function pathsFromArgv(argv) {
+  return argv.slice(1).filter((a) => !a.startsWith('-') && OPENABLE.has(path.extname(a).toLowerCase()) && fs.existsSync(a));
+}
+let pendingOpen = pathsFromArgv(process.argv);
+function openPaths(paths) {
+  if (!paths.length) return;
+  if (win && win.webContents && !win.webContents.isLoading()) win.webContents.send('open-paths', paths);
+  else pendingOpen.push(...paths);
 }
 
 /* ---------- app ---------- */
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1200,
-    height: 780,
-    minWidth: 820,
-    minHeight: 560,
-    backgroundColor: '#14161b',
+    width: 1240,
+    height: 800,
+    minWidth: 860,
+    minHeight: 580,
+    show: false,
+    backgroundColor: '#121317',
     title: 'Audiora',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
@@ -247,27 +96,47 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: false,
+      autoplayPolicy: 'no-user-gesture-required',
     },
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.on('before-input-event', (e, input) => {
-    if (input.type === 'keyDown' && input.key === 'F12' && !app.isPackaged) win.webContents.toggleDevTools();
+    if (input.type === 'keyDown' && input.key === 'F12' && (!app.isPackaged || input.control)) win.webContents.toggleDevTools();
   });
+  win.webContents.on('did-finish-load', () => {
+    if (pendingOpen.length) { win.webContents.send('open-paths', pendingOpen); pendingOpen = []; }
+  });
+  shellIntegration.init(win);
+  services.init(win);
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  app.on('second-instance', (_e, argv) => {
+    shellIntegration.showMain();
+    openPaths(pathsFromArgv(argv));
   });
 
   app.whenReady().then(() => {
+    mediaProtocol.handleProtocol();
+
+    // microphone (optional "pause when someone talks") and output device list
+    session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(['media', 'speaker-selection', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'].includes(perm)));
+    session.defaultSession.setPermissionCheckHandler((_wc, perm) => ['media', 'speaker-selection', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'].includes(perm));
+
     ipcMain.handle('library:load', async () => {
-      try { return JSON.parse(await fsp.readFile(libFile(), 'utf8')); } catch { return null; }
+      for (const f of [libFile(), libFile() + '.bak']) {
+        try { return JSON.parse(await fsp.readFile(f, 'utf8')); } catch { /* try next */ }
+      }
+      return null;
     });
     ipcMain.on('library:save', (_e, data) => {
       pendingData = data;
@@ -279,36 +148,75 @@ if (!app.requestSingleInstanceLock()) {
       try { writeLibraryNow(); } catch (err) { console.error(err); }
       e.returnValue = true;
     });
-    ipcMain.handle('dialog:folders', async () => {
-      const r = await dialog.showOpenDialog(win, { title: 'Выберите папку с аудиокнигами', properties: ['openDirectory', 'multiSelections'] });
+    ipcMain.handle('dialog:folders', async (_e, title) => {
+      const r = await dialog.showOpenDialog(win, { title, properties: ['openDirectory', 'multiSelections'] });
       return r.canceled ? [] : r.filePaths;
     });
-    ipcMain.handle('dialog:files', async () => {
+    ipcMain.handle('dialog:files', async (_e, title, filterName) => {
       const r = await dialog.showOpenDialog(win, {
-        title: 'Выберите файлы аудиокниг',
+        title,
         properties: ['openFile', 'multiSelections'],
-        filters: [{ name: 'Аудио', extensions: [...AUDIO_EXT].map((e) => e.slice(1)) }],
+        filters: [
+          { name: filterName, extensions: [...AUDIO_EXT, '.epub', '.fb2', '.txt', '.zip'].map((e) => e.slice(1)) },
+        ],
       });
       return r.canceled ? [] : r.filePaths;
     });
+    ipcMain.handle('dialog:image', async (_e, title) => {
+      const r = await dialog.showOpenDialog(win, { title, properties: ['openFile'], filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp'] }] });
+      return r.canceled ? null : r.filePaths[0];
+    });
     ipcMain.handle('cover:data', (_e, url) => {
       try {
-        const img = nativeImage.createFromPath(require('url').fileURLToPath(url));
+        const img = nativeImage.createFromPath(url.startsWith('file:') ? fileURLToPath(url) : url);
         return img.isEmpty() ? null : img.resize({ width: 512 }).toDataURL();
       } catch { return null; }
+    });
+    ipcMain.handle('clipboard:image', () => {
+      const img = clipboard.readImage();
+      return img.isEmpty() ? null : img.toPNG();
     });
     ipcMain.handle('scan', (_e, paths) => scanPaths(paths));
     ipcMain.handle('exists', async (_e, p) => { try { await fsp.access(p); return true; } catch { return false; } });
     ipcMain.handle('reveal', (_e, p) => shell.showItemInFolder(p));
-    ipcMain.handle('confirm', async (_e, message, detail) => {
-      const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Да', 'Отмена'], defaultId: 0, cancelId: 1, message, detail });
+    ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+    ipcMain.handle('confirm', async (_e, message, detail, yes, no) => {
+      const r = await dialog.showMessageBox(win, { type: 'question', buttons: [yes || 'OK', no || 'Cancel'], defaultId: 0, cancelId: 1, message, detail });
       return r.response === 0;
     });
+    ipcMain.handle('save-text', async (_e, { title, defaultName, content, filters }) => {
+      const r = await dialog.showSaveDialog(win, { title, defaultPath: path.join(app.getPath('documents'), defaultName), filters });
+      if (r.canceled || !r.filePath) return null;
+      await fsp.writeFile(r.filePath, content, 'utf8');
+      return r.filePath;
+    });
+    ipcMain.handle('open-text', async (_e, { title, filters }) => {
+      const r = await dialog.showOpenDialog(win, { title, properties: ['openFile'], filters });
+      if (r.canceled || !r.filePaths[0]) return null;
+      const st = await fsp.stat(r.filePaths[0]);
+      if (st.size > 20 * 1024 * 1024) throw new Error('File is too large');
+      return fsp.readFile(r.filePaths[0], 'utf8');
+    });
+    ipcMain.handle('save-image', async (_e, { title, defaultName, rect }) => {
+      const img = await win.webContents.capturePage(rect);
+      const r = await dialog.showSaveDialog(win, { title, defaultPath: path.join(app.getPath('pictures'), defaultName), filters: [{ name: 'PNG', extensions: ['png'] }] });
+      if (r.canceled || !r.filePath) return null;
+      await fsp.writeFile(r.filePath, img.toPNG());
+      return r.filePath;
+    });
+    ipcMain.on('win:fullscreen', (_e, v) => { if (win) win.setFullScreen(v === undefined ? !win.isFullScreen() : !!v); });
+    ipcMain.handle('app:locale', () => app.getPreferredSystemLanguages?.()[0] || app.getLocale());
+    ipcMain.handle('app:default-library-dir', () => path.join(app.getPath('music'), 'Audiora'));
 
     createWindow();
     initUpdater();
   });
 
-  app.on('before-quit', () => { try { writeLibraryNow(); } catch { /* ignore */ } });
+  app.on('before-quit', () => {
+    app.isQuitting = true;
+    try { writeLibraryNow(); } catch { /* ignore */ }
+  });
   app.on('window-all-closed', () => app.quit());
 }
+
+module.exports = { isAudio };
