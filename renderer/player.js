@@ -151,6 +151,8 @@ function renderSideTabs() {
   });
   if ($(`.side-tabs [data-side="${sideTab}"]`)?.hidden) sideTab = $$('.side-tabs button').find((b) => !b.hidden)?.dataset.side || 'chapters';
   $('#playerSide').hidden = $$('.side-tabs button').every((b) => b.hidden);
+  $('#ytVideoBtn').hidden = book?.kind !== 'yt';
+  $('#revealBtn').hidden = !book || ['yt', 'podcast', 'online'].includes(book.kind);
   setSideTab(sideTab);
 }
 function setSideTab(k) {

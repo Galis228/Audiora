@@ -436,6 +436,7 @@ const TTS = {
   get duration() { return this.total; },
   setRate(r) { this.rate = r; if (this.playing) this.speak(); },
   setVolume(v) { this.volume = v; if (this.playing) this.speak(); },
+  restartSpeech() { if (this.playing) this.speak(); },
   stop() { this.playing = false; this.stopSpeech(); this.units = []; this.data = null; this.loadingId = null; },
   tick() { if (this.playing) emit('time'); },
   prevUnit() { this.seekTo(this.units[Math.max(0, this.idx - (this.chars > 15 ? 0 : 1))]?.start || 0); },

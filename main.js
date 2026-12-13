@@ -179,7 +179,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('scan', (_e, paths) => scanPaths(paths));
     ipcMain.handle('exists', async (_e, p) => { try { await fsp.access(p); return true; } catch { return false; } });
     ipcMain.handle('reveal', (_e, p) => shell.showItemInFolder(p));
-    ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+    ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url) || /^ms-settings:[a-z-]+$/.test(url)) shell.openExternal(url); });
     ipcMain.handle('confirm', async (_e, message, detail, yes, no) => {
       const r = await dialog.showMessageBox(win, { type: 'question', buttons: [yes || 'OK', no || 'Cancel'], defaultId: 0, cancelId: 1, message, detail });
       return r.response === 0;
