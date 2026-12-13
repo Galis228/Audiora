@@ -803,6 +803,8 @@ function stopVisualizer() {
   $('#pCover').style.boxShadow = '';
 }
 let vizLast = 0;
+let vizAccent = '';
+let vizAccentAt = -1e9;
 function drawViz(ts) {
   vizRaf = 0;
   if ($('#player').hidden || S('visualizer') === 'off' || !book) { stopVisualizer(); return; }
@@ -815,13 +817,25 @@ function drawViz(ts) {
   const ctx = vizCtx;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const accent = getComputedStyle(document.body).getPropertyValue('--book-accent').trim() || getComputedStyle(document.body).getPropertyValue('--accent').trim();
+  if (ts - vizAccentAt > 1000) {
+    vizAccentAt = ts;
+    const cs = getComputedStyle(document.body);
+    vizAccent = cs.getPropertyValue('--book-accent').trim() || cs.getPropertyValue('--accent').trim();
+  }
+  const accent = vizAccent;
   let levels;
   if (engine === Local && FX.ctx) {
     const an = FX.nodes.anOut;
     vizData = vizData && vizData.length === an.frequencyBinCount ? vizData : new Uint8Array(an.frequencyBinCount);
     an.getByteFrequencyData(vizData);
-    levels = Array.from({ length: 32 }, (_, i) => vizData[Math.floor(2 + i * 1.6)] / 255);
+    // 16 log-spaced bands (speech lives low), mirrored around the centre
+    const half = Array.from({ length: 16 }, (_, i) => {
+      const a = Math.floor(1 + Math.pow(i / 16, 1.7) * 72), b = Math.max(a + 1, Math.floor(1 + Math.pow((i + 1) / 16, 1.7) * 72));
+      let m = 0;
+      for (let k = a; k < b; k++) m = Math.max(m, vizData[k]);
+      return Math.pow(m / 255, 1.4);
+    });
+    levels = [...half.slice().reverse(), ...half];
   } else {
     // YouTube / speech: gentle synthetic motion
     levels = Array.from({ length: 32 }, (_, i) => 0.25 + 0.2 * Math.sin(ts / 260 + i * 0.6) * Math.sin(ts / 410 + i));

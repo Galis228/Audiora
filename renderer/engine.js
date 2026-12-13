@@ -205,9 +205,9 @@ const Local = {
       const db = FX.rms(FX.nodes.anAgc);
       if (db > -48) { // only adapt on speech, not on pauses
         const want = clamp(-19 - db, -6, 12);
-        this.agcDb += clamp(want - this.agcDb, -0.6, 0.25) * (dt / 0.5) * 0.15;
-        this.agcDb = clamp(this.agcDb, -6, 12);
-        FX.nodes.agc.gain.setTargetAtTime(Math.pow(10, this.agcDb / 20), FX.ctx.currentTime, 0.3);
+        FX.agcDb += clamp(want - FX.agcDb, -0.6, 0.25) * (dt / 0.5) * 0.15;
+        FX.agcDb = clamp(FX.agcDb, -6, 12);
+        FX.nodes.agc.gain.setTargetAtTime(Math.pow(10, FX.agcDb / 20), FX.ctx.currentTime, 0.3);
       }
     }
   },

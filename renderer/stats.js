@@ -161,13 +161,14 @@ function achievementContext() {
     goalDays: days.filter((d) => d.goalDone).length,
   };
 }
-function checkAchievements() {
+function checkAchievements(quiet) {
   const c = achievementContext();
   for (const [id, icon, title] of ACH) {
     if (lib.achievements[id]) continue;
     const def = ACH.find((a) => a[0] === id);
     if (def[4](c)) {
       lib.achievements[id] = Date.now();
+      if (quiet) continue;
       toast(`${icon} ${t('Достижение: {x}', { x: t(title) })}`);
       notify(t('Новое достижение'), `${icon} ${t(title)}`);
     }
@@ -284,6 +285,7 @@ $('#yearSave').addEventListener('click', async () => {
 
 function initStats() {
   stats();
+  setTimeout(() => checkAchievements(true), 3000); // silently catch up on what was earned before
   setInterval(() => {
     if (!S('goalReminder') || !S('goal')) return;
     const now = new Date();

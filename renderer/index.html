@@ -2,181 +2,491 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: media: https: blob:; media-src 'self' file: media: https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' media:">
   <title>Audiora</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div id="app">
-    <!-- ===== Library ===== -->
-    <header class="topbar">
-      <div class="brand">
-        <svg viewBox="0 0 24 24" class="brand-icon"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="5" height="8" rx="2"/><rect x="16.5" y="13" width="5" height="8" rx="2"/></svg>
-        <span>Audiora</span>
+<body data-theme="dark">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M2 16h20M6 10V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3"/></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+      <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/></symbol>
+      <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="5" height="8" rx="2"/><rect x="16.5" y="13" width="5" height="8" rx="2"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ================= top bar ================= -->
+  <header class="topbar">
+    <div class="brand"><svg><use href="#i-logo"/></svg><span>Audiora</span></div>
+    <nav id="nav">
+      <button data-view="library" class="active">Библиотека</button>
+      <button data-view="catalog">Каталог</button>
+      <button data-view="shelves">Полки и серии</button>
+      <button data-view="stats">Статистика</button>
+      <button data-view="wish">Хочу послушать</button>
+    </nav>
+    <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Название, автор, чтец, серия…" spellcheck="false"></label>
+    <div class="add-wrap">
+      <button class="btn primary" id="addBtn"><svg><use href="#i-plus"/></svg><span>Добавить</span></button>
+      <div class="menu" id="addMenu" hidden>
+        <button data-add="folder"><svg><use href="#i-folder"/></svg>Папку с книгами…</button>
+        <button data-add="files"><svg><use href="#i-files"/></svg>Файлы (аудио, EPUB, FB2, TXT, ZIP)…</button>
+        <button data-add="url"><svg><use href="#i-link"/></svg>По ссылке: YouTube или подкаст…</button>
+        <button data-add="catalog"><svg><use href="#i-globe"/></svg>Из каталога бесплатных книг</button>
       </div>
-      <nav class="tabs" id="tabs">
-        <button data-filter="all" class="active">Все</button>
-        <button data-filter="progress">Слушаю</button>
-        <button data-filter="new">Не начаты</button>
-        <button data-filter="done">Прослушаны</button>
-      </nav>
-      <div class="search">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="search" type="search" placeholder="Поиск по названию или автору">
-      </div>
-      <select id="sort" title="Сортировка">
-        <option value="recent">Недавние</option>
-        <option value="added">Добавленные</option>
-        <option value="title">По названию</option>
-        <option value="author">По автору</option>
-      </select>
-      <div class="add-wrap">
-        <button class="btn primary" id="addBtn">+ Добавить</button>
-        <div class="menu" id="addMenu" hidden>
-          <button id="addFolder">Папку с книгами…</button>
-          <button id="addFiles">Файлы…</button>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Настройки"><svg><use href="#i-gear"/></svg></button>
+  </header>
+
+  <div class="update-banner" id="updateBanner" hidden>
+    <span id="updateText"></span>
+    <button class="btn sm primary" id="updateInstall">Перезапустить и обновить</button>
+    <button class="btn sm ghost" id="updateLater">Позже</button>
+  </div>
+
+  <!-- ================= views ================= -->
+  <main id="main">
+    <section class="view" data-view="library">
+      <div id="libControls">
+        <div class="lib-head" id="libToolbar">
+          <div class="seg" id="tabs">
+            <button data-filter="all" class="active">Все</button>
+            <button data-filter="progress">Слушаю</button>
+            <button data-filter="new">Не начатые</button>
+            <button data-filter="done">Прослушанные</button>
+          </div>
+          <div class="lib-tools">
+            <select id="kindFilter" title="Тип">
+              <option value="">Все типы</option>
+              <option value="audio">Аудиокниги</option>
+              <option value="text">Тексты (озвучка)</option>
+              <option value="podcast">Подкасты</option>
+              <option value="yt">YouTube</option>
+              <option value="online">Онлайн</option>
+            </select>
+            <select id="lenFilter" title="Длительность">
+              <option value="">Любая длина</option>
+              <option value="short">До 3 часов</option>
+              <option value="mid">3–10 часов</option>
+              <option value="long">Больше 10 часов</option>
+            </select>
+            <select id="sort" title="Сортировка">
+              <option value="recent">Недавние</option>
+              <option value="added">Добавленные</option>
+              <option value="title">По названию</option>
+              <option value="author">По автору</option>
+              <option value="progress">По прогрессу</option>
+              <option value="length">По длительности</option>
+              <option value="left">По оставшемуся времени</option>
+            </select>
+            <label class="check-label"><input type="checkbox" id="hideDone"> Скрыть прослушанные</label>
+            <button class="icon-btn" id="viewToggle" title="Плитки / список"><svg class="when-off"><use href="#i-list"/></svg><svg class="when-on"><use href="#i-grid"/></svg></button>
+            <button class="icon-btn" id="randomBtn" title="«Что послушать?» — случайная непрослушанная книга"><svg><use href="#i-dice"/></svg></button>
+          </div>
         </div>
+        <div class="shelf-chip" id="shelfChip" hidden></div>
       </div>
-      <button class="icon-btn" id="settingsBtn" title="Настройки">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </button>
-    </header>
-
-    <div id="updateBanner" class="update-banner" hidden></div>
-
-    <main id="library" class="library">
-      <section id="continue" class="continue" hidden></section>
+      <div id="continue" hidden></div>
       <div id="grid" class="grid"></div>
-      <div id="empty" class="empty" hidden>
-        <svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="5" height="8" rx="2"/><rect x="16.5" y="13" width="5" height="8" rx="2"/></svg>
-        <h2>Библиотека пуста</h2>
-        <p>Добавьте папку с аудиокнигами или просто перетащите её в окно.<br>Каждая папка с аудиофайлами станет отдельной книгой. Поддерживаются MP3, M4B, M4A, OGG, OPUS, FLAC, WAV.</p>
-        <button class="btn primary" id="emptyAdd">Выбрать папку</button>
-      </div>
-    </main>
-
-    <!-- ===== Bottom player bar ===== -->
-    <footer id="bar" class="bar" hidden>
-      <div class="bar-progress"><div id="barFill"></div></div>
-      <button class="bar-book" id="barOpen" title="Открыть плеер">
-        <div class="cover sm" id="barCover"></div>
-        <div class="bar-text">
-          <div class="bar-title" id="barTitle"></div>
-          <div class="bar-sub" id="barSub"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-art"><svg><use href="#i-logo"/></svg></div>
+        <h2>Здесь будут ваши книги</h2>
+        <p>Перетащите в окно папку с аудиокнигой, файл EPUB или FB2, ZIP-архив или ссылку на YouTube.</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="emptyAdd"><svg><use href="#i-folder"/></svg>Выбрать папку</button>
+          <button class="btn" id="emptyCatalog"><svg><use href="#i-globe"/></svg>Бесплатные книги</button>
+          <button class="btn" id="emptyUrl"><svg><use href="#i-link"/></svg>Добавить по ссылке</button>
         </div>
-      </button>
-      <div class="bar-controls">
-        <button class="icon-btn" data-act="back" title="Назад (←)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="skip-n" data-skip="back"></span></button>
-        <button class="play-btn" data-act="toggle" title="Пауза / воспроизведение (Пробел)"></button>
-        <button class="icon-btn" data-act="fwd" title="Вперёд (→)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="skip-n" data-skip="fwd"></span></button>
-      </div>
-      <div class="bar-right">
-        <span class="bar-time" id="barTime"></span>
-        <button class="chip" data-act="speed" id="barSpeed">1.0×</button>
-      </div>
-    </footer>
-
-    <!-- ===== Full player ===== -->
-    <section id="player" class="player" hidden>
-      <div class="player-bg" id="playerBg"></div>
-      <div class="player-top">
-        <button class="icon-btn" id="playerClose" title="Свернуть (Esc)"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="player-top-actions">
-          <button class="chip" id="revealBtn">Показать файлы</button>
-          <button class="chip" id="finishBtn">Отметить прослушанной</button>
-        </div>
-      </div>
-      <div class="player-body">
-        <div class="player-main">
-          <div class="cover xl" id="pCover"></div>
-          <div class="p-title" id="pTitle"></div>
-          <div class="p-author" id="pAuthor"></div>
-          <div class="p-chapter" id="pChapter"></div>
-
-          <div class="seek">
-            <input type="range" id="seek" min="0" max="1000" value="0" step="1">
-            <div class="seek-times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
-          </div>
-
-          <div class="controls">
-            <button class="icon-btn" data-act="prev" title="Предыдущая глава"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg></button>
-            <button class="icon-btn lg" data-act="back" title="Назад"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="skip-n" data-skip="back"></span></button>
-            <button class="play-btn xl" data-act="toggle"></button>
-            <button class="icon-btn lg" data-act="fwd" title="Вперёд"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="skip-n" data-skip="fwd"></span></button>
-            <button class="icon-btn" data-act="next" title="Следующая глава"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg></button>
-          </div>
-
-          <div class="tools">
-            <button class="tool" data-act="speed"><span class="tool-v" id="speedV">1.0×</span><span class="tool-l">Скорость</span></button>
-            <button class="tool" id="sleepBtn"><span class="tool-v" id="sleepV">Выкл</span><span class="tool-l">Таймер сна</span></button>
-            <button class="tool" id="bookmarkBtn"><span class="tool-v"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="tool-l">Закладка</span></button>
-            <div class="tool vol">
-              <svg viewBox="0 0 24 24" id="volIcon"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
-              <input type="range" id="volume" min="0" max="100" value="100">
-            </div>
-          </div>
-          <div class="book-progress" id="bookProgress"></div>
-        </div>
-
-        <aside class="player-side">
-          <div class="side-tabs">
-            <button data-side="chapters" class="active">Главы</button>
-            <button data-side="bookmarks">Закладки <span id="bmCount"></span></button>
-          </div>
-          <ol class="list" id="chapterList"></ol>
-          <ol class="list" id="bookmarkList" hidden></ol>
-        </aside>
       </div>
     </section>
 
-    <!-- ===== Popovers / dialogs ===== -->
-    <div class="popover" id="speedPop" hidden>
-      <div class="pop-title">Скорость воспроизведения</div>
-      <div class="speed-big" id="speedBig">1.0×</div>
-      <input type="range" id="speedRange" min="50" max="350" step="5">
-      <div class="speed-presets" id="speedPresets"></div>
-    </div>
-    <div class="popover" id="sleepPop" hidden>
-      <div class="pop-title">Таймер сна</div>
-      <div class="sleep-opts" id="sleepOpts"></div>
-    </div>
-
-    <div class="modal" id="settings" hidden>
-      <div class="modal-card">
-        <h2>Настройки</h2>
-        <label class="row"><span>Перемотка назад</span>
-          <select id="setBack"><option>5</option><option>10</option><option selected>15</option><option>30</option><option>60</option></select><span class="unit">сек</span></label>
-        <label class="row"><span>Перемотка вперёд</span>
-          <select id="setFwd"><option>10</option><option>15</option><option selected>30</option><option>45</option><option>60</option></select><span class="unit">сек</span></label>
-        <label class="row"><span>Откатывать назад после паузы</span>
-          <select id="setRewind"><option value="0">Нет</option><option value="2">2 сек</option><option value="5">5 сек</option><option value="10">10 сек</option></select></label>
-        <label class="row"><span>Скорость для новых книг</span>
-          <select id="setSpeed"></select></label>
-        <label class="row check"><input type="checkbox" id="setAutoUpdate"><span>Проверять обновления автоматически</span></label>
-        <div class="about">
-          <div><b>Audiora</b> <span id="appVersion"></span></div>
-          <div class="update-line"><span id="updateText">—</span> <button class="chip" id="checkUpdate">Проверить обновления</button></div>
-          <div class="muted">Горячие клавиши: Пробел — пауза, ← / → — перемотка, Ctrl+← / Ctrl+→ — главы, [ / ] — скорость, B — закладка, Esc — свернуть плеер.</div>
+    <section class="view" data-view="catalog" hidden>
+      <div class="view-head">
+        <h1>Бесплатные аудиокниги</h1>
+        <p class="muted">Классика в общественном достоянии из LibriVox и Internet Archive. Можно слушать онлайн или скачать.</p>
+      </div>
+      <div class="cat-bar">
+        <label class="search big"><svg><use href="#i-search"/></svg><input id="catSearch" type="search" placeholder="Автор или название" spellcheck="false"></label>
+        <button class="btn primary" id="catGo">Найти</button>
+        <select id="catLang">
+          <option value="">Все языки</option>
+          <option value="uk">Українська</option>
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+        <div class="seg" id="catSource">
+          <button data-src="librivox">LibriVox</button>
+          <button data-src="archive">Internet Archive</button>
         </div>
-        <div class="modal-actions"><button class="btn" id="settingsClose">Готово</button></div>
+      </div>
+      <div id="catPresets"></div>
+      <div class="cat-status" id="catStatus"></div>
+      <div id="catGrid" class="grid"></div>
+      <div class="more-wrap"><button class="btn" id="catMore" hidden>Показать ещё</button></div>
+    </section>
+
+    <section class="view" data-view="shelves" hidden>
+      <div class="view-head"><h1>Полки и серии</h1></div>
+      <div id="shelvesGrid"></div>
+    </section>
+
+    <section class="view" data-view="stats" hidden>
+      <div class="view-head"><h1>Статистика</h1></div>
+      <div id="statCards"></div>
+      <div class="stats-cols">
+        <div class="panel">
+          <h3 class="section-title">Последние 30 дней</h3>
+          <div class="chart" id="chart30"></div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">В какое время вы слушаете</h3>
+          <div class="chart hours" id="chartHours"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 class="section-title">Достижения <span class="muted" id="achCount"></span></h3>
+        <div id="achGrid"></div>
+      </div>
+      <div class="panel year">
+        <div class="year-head">
+          <h3 class="section-title">Итоги года</h3>
+          <select id="yearSel"></select>
+          <button class="btn sm" id="yearSave">Сохранить картинкой…</button>
+        </div>
+        <div id="yearCard"></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="wish" hidden>
+      <div class="view-head">
+        <h1>Хочу послушать</h1>
+        <p class="muted">Книги, которые вам советовали. Отметьте, кто посоветовал, чтобы потом обсудить.</p>
+      </div>
+      <form id="wishForm" class="wish-form" autocomplete="off">
+        <input id="wTitle" placeholder="Название *" required>
+        <input id="wAuthor" placeholder="Автор">
+        <input id="wFrom" placeholder="Кто посоветовал">
+        <input id="wNote" placeholder="Заметка">
+        <button class="btn primary" type="submit"><svg><use href="#i-plus"/></svg>Записать</button>
+      </form>
+      <ul id="wishList" class="plain-list"></ul>
+    </section>
+  </main>
+
+  <!-- ================= player ================= -->
+  <section id="player" hidden>
+    <div id="playerBg"></div>
+    <button class="icon-btn player-close" id="playerClose" title="Свернуть плеер (Esc)"><svg><use href="#i-down"/></svg></button>
+    <div class="player-main">
+      <div class="cover-stage">
+        <div class="cover big" id="pCover"></div>
+        <canvas id="viz" width="600" height="80"></canvas>
+      </div>
+      <div class="p-titles">
+        <h1 id="pTitle"></h1>
+        <div id="pAuthor"></div>
+        <div id="pChapter"></div>
+      </div>
+
+      <div class="seek-wrap">
+        <input type="range" id="seek" min="0" max="1000" value="0" class="seek">
+        <div class="seek-times"><span id="tCur">0:00</span><span id="tLeft">0:00</span></div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" data-act="prev" title="Предыдущая глава"><svg><use href="#i-prev"/></svg></button>
+        <button class="ctl skip" data-act="back" title="Назад"><svg><use href="#i-back"/></svg><span data-skip="back">15</span></button>
+        <button class="play-btn big" data-act="toggle" title="Пауза / воспроизведение"></button>
+        <button class="ctl skip" data-act="fwd" title="Вперёд"><svg><use href="#i-fwd"/></svg><span data-skip="fwd">30</span></button>
+        <button class="ctl" data-act="next" title="Следующая глава"><svg><use href="#i-next"/></svg></button>
+      </div>
+
+      <div class="tools">
+        <button class="tool" data-tool="speed" data-act="speed" data-pop title="Скорость (колесо мыши меняет)"><b class="speed-v">1,0×</b><span>Скорость</span></button>
+        <button class="tool" data-tool="sleep" data-act="sleep" data-pop id="sleepBtn" title="Таймер сна"><svg><use href="#i-moon"/></svg><span id="sleepV">Таймер</span></button>
+        <button class="tool" data-tool="bookmark" data-act="bookmark" title="Закладка (B)"><svg><use href="#i-bookmark"/></svg><span>Закладка</span></button>
+        <button class="tool" data-tool="whatWas" data-act="whatWas" data-pop title="«Что там было?» — отмотать назад или вернуться к прошлому месту"><svg><use href="#i-history"/></svg><span>Что было?</span></button>
+        <button class="tool" data-tool="replay" data-act="replay" title="Переслушать последнюю фразу медленнее (R)"><svg><use href="#i-replay"/></svg><span>Повторить</span></button>
+        <button class="tool" data-tool="ab" data-act="ab" id="abBtn" title="Повтор отрезка A–B"><b id="abV">A–B</b><span>Повтор</span></button>
+        <button class="tool" data-tool="bedtime" data-act="bedtime" id="bedtimeBtn" title="Режим «Перед сном»"><svg><use href="#i-bed"/></svg><span>Перед сном</span></button>
+        <button class="tool" data-tool="fullscreen" data-act="fullscreen" title="Полный экран (F11)"><svg><use href="#i-full"/></svg><span>Экран</span></button>
+        <div class="tool vol" data-tool="volume">
+          <button class="icon-btn" id="volIcon" title="Без звука (M)"><svg><use href="#i-vol"/></svg></button>
+          <input type="range" id="volume" min="0" max="100" value="100" title="Громкость">
+        </div>
+      </div>
+
+      <div class="book-progress">
+        <div class="book-bar" id="bookBar"><div id="bookFill"></div><div id="bookMarks"></div><div id="abMark" hidden></div></div>
+        <div class="bp-line"><span id="bookProgress"></span><span id="endTimes"></span></div>
+      </div>
+
+      <div class="p-actions">
+        <button class="btn sm ghost" id="editBtn"><svg><use href="#i-edit"/></svg>Изменить</button>
+        <button class="btn sm ghost" id="revealBtn"><svg><use href="#i-folder"/></svg>Папка</button>
+        <button class="btn sm ghost" id="ytVideoBtn" hidden><svg><use href="#i-video"/></svg>Видео</button>
+        <button class="btn sm ghost" id="finishBtn">Отметить прослушанной</button>
       </div>
     </div>
 
-    <div class="modal" id="bmDialog" hidden>
-      <div class="modal-card sm">
-        <h2>Новая закладка</h2>
-        <div class="muted" id="bmWhere"></div>
-        <input type="text" id="bmNote" placeholder="Заметка (необязательно)" maxlength="200">
-        <div class="modal-actions"><button class="btn" id="bmCancel">Отмена</button><button class="btn primary" id="bmSave">Сохранить</button></div>
+    <aside id="playerSide">
+      <div class="side-tabs">
+        <button data-side="chapters" class="active">Главы</button>
+        <button data-side="bookmarks">Закладки <span id="bmCount"></span></button>
+        <button data-side="text">Текст</button>
+        <button data-side="queue">Очередь <span id="qCount"></span></button>
+        <button data-side="about">О книге</button>
       </div>
-    </div>
+      <div class="side-pane" data-pane="chapters"><ul id="chapterList" class="ch-list"></ul></div>
+      <div class="side-pane" data-pane="bookmarks" hidden>
+        <ul id="bookmarkList" class="plain-list"></ul>
+        <button class="btn sm" id="bmExport" hidden>Экспорт в Markdown…</button>
+      </div>
+      <div class="side-pane" data-pane="text" hidden>
+        <div id="textPane" class="text-pane"></div>
+        <button class="btn sm primary quote-btn" id="quoteBtn" hidden>Сохранить цитату</button>
+      </div>
+      <div class="side-pane" data-pane="queue" hidden><ul id="queueList" class="plain-list"></ul></div>
+      <div class="side-pane" data-pane="about" hidden><div id="aboutPane"></div></div>
+    </aside>
+  </section>
 
-    <div class="ctx" id="ctx" hidden></div>
-    <div class="drop" id="drop" hidden><div>Отпустите, чтобы добавить в библиотеку</div></div>
-    <div class="toast" id="toast" hidden></div>
-    <div class="scan" id="scan" hidden><div class="spinner"></div><span id="scanText">Сканирование…</span></div>
+  <!-- ================= bottom bar ================= -->
+  <footer id="bar">
+    <div class="bar-fill"><div id="barFill"></div></div>
+    <button class="bar-open" id="barOpen" title="Открыть плеер">
+      <div class="cover" id="barCover"></div>
+      <div class="bar-titles"><div id="barTitle"></div><div id="barSub"></div></div>
+    </button>
+    <div class="bar-ctl">
+      <button class="ctl sm" data-act="back" title="Назад"><svg><use href="#i-back"/></svg></button>
+      <button class="play-btn" data-act="toggle" title="Пауза / воспроизведение"></button>
+      <button class="ctl sm" data-act="fwd" title="Вперёд"><svg><use href="#i-fwd"/></svg></button>
+    </div>
+    <div class="bar-right">
+      <span id="barTime"></span>
+      <button class="chip" id="barSpeed" data-act="speed" data-pop title="Скорость"><span class="speed-v">1,0×</span></button>
+    </div>
+  </footer>
+
+  <!-- ================= popovers ================= -->
+  <div class="popover" id="speedPop" hidden>
+    <div class="speed-head">
+      <button class="icon-btn round" id="speedMinus" title="Медленнее">−</button>
+      <b id="speedBig">1,0×</b>
+      <button class="icon-btn round" id="speedPlus" title="Быстрее">+</button>
+    </div>
+    <input type="range" id="speedRange" min="50" max="350" step="5" value="100">
+    <div class="speed-presets" id="speedPresets"></div>
+    <button class="btn sm ghost wide" id="narratorSpeed" hidden></button>
   </div>
-  <audio id="audio" preload="auto"></audio>
+  <div class="popover" id="sleepPop" hidden>
+    <div class="pop-title">Таймер сна</div>
+    <div class="sleep-opts" id="sleepOpts"></div>
+  </div>
+  <div class="popover" id="historyPop" hidden>
+    <div class="pop-title">Что там было?</div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- ================= bedtime ================= -->
+  <div id="bedOverlay" hidden>
+    <div class="bed-inner">
+      <div class="cover" id="bedCover"></div>
+      <div id="bedTitle"></div>
+      <div id="bedSleep"></div>
+      <div class="bed-ctl">
+        <button class="ctl" data-bed="back" title="Назад"><svg><use href="#i-back"/></svg></button>
+        <button class="play-btn big" data-act="toggle"></button>
+        <button class="ctl" data-bed="exit" title="Выйти из режима"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <p class="bed-hint">Нажмите Esc, чтобы выйти</p>
+    </div>
+  </div>
+
+  <!-- ================= dialogs ================= -->
+  <div class="modal" id="settings" hidden>
+    <div class="dialog settings-dialog">
+      <aside class="set-side">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="setSearch" type="search" placeholder="Поиск настроек" spellcheck="false"></label>
+        <nav id="setNav"></nav>
+        <div class="set-foot">
+          <button class="btn sm ghost" id="setResetAll">Сбросить все настройки…</button>
+          <div class="muted" id="appVersion"></div>
+        </div>
+      </aside>
+      <div class="set-main">
+        <div class="set-head">
+          <h2 id="setTitle"></h2>
+          <button class="btn sm ghost" id="setResetSection">Вернуть стандартные</button>
+          <button class="icon-btn" id="setClose" title="Закрыть (Esc)"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div id="setBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="editor" hidden>
+    <div class="dialog editor-dialog">
+      <h2>Изменить книгу</h2>
+      <div class="ed-grid">
+        <div class="ed-cover">
+          <div class="cover" id="edCover"></div>
+          <button class="btn sm" id="edCoverFile">Выбрать файл…</button>
+          <button class="btn sm" id="edCoverPaste">Вставить из буфера</button>
+          <button class="btn sm ghost" id="edCoverRemove">Убрать обложку</button>
+          <p class="muted small">Картинку можно перетащить прямо на обложку в библиотеке.</p>
+        </div>
+        <div class="ed-fields">
+          <label>Название<input id="edTitle"></label>
+          <div class="two">
+            <label>Автор<input id="edAuthor" list="authorList"></label>
+            <label>Чтец<input id="edNarrator"></label>
+          </div>
+          <div class="three">
+            <label>Серия<input id="edSeries" list="seriesList"></label>
+            <label>Номер в серии<input id="edIndex" inputmode="decimal"></label>
+            <label>Год<input id="edYear" inputmode="numeric"></label>
+          </div>
+          <label>Полки (через запятую)<input id="edTags" list="tagsList"></label>
+          <label>Описание<textarea id="edDesc" rows="4"></textarea></label>
+          <div class="ed-text" id="edTextRow"><span>Текст книги для чтения вместе с аудио:</span><button class="btn sm ghost" id="edText"></button></div>
+          <button class="btn sm" id="edSearch"><svg><use href="#i-search"/></svg>Найти обложку и описание в интернете</button>
+          <div id="edResults" hidden></div>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="edCancel">Отмена</button>
+        <button class="btn primary" id="edSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="bmDialog" hidden>
+    <div class="dialog small">
+      <h2 id="bmTitle">Новая закладка</h2>
+      <div class="muted" id="bmWhere"></div>
+      <label>Заметка<input id="bmNote" placeholder="Что здесь важного?"></label>
+      <label>Цитата<textarea id="bmQuote" rows="3" placeholder="Необязательно"></textarea></label>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="bmCancel">Отмена</button>
+        <button class="btn primary" id="bmSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="urlDialog" hidden>
+    <div class="dialog small">
+      <h2>Добавить по ссылке</h2>
+      <p class="muted">Видео, плейлист или канал YouTube, а также RSS-лента подкаста.</p>
+      <input id="urlInput" placeholder="https://www.youtube.com/@канал или https://…/feed.xml" spellcheck="false">
+      <div class="url-status" id="urlStatus"></div>
+      <div class="url-choice" id="urlChoice" hidden>
+        <button class="btn" data-c="list">Весь плейлист</button>
+        <button class="btn" data-c="video">Только это видео</button>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="urlCancel">Отмена</button>
+        <button class="btn primary" id="urlAdd">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="dupDialog" hidden>
+    <div class="dialog">
+      <h2>Возможные дубликаты</h2>
+      <div id="dupList"></div>
+      <div class="dlg-actions"><button class="btn" id="dupClose">Готово</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="catItem" hidden>
+    <div class="dialog cat-dialog">
+      <div class="ci-head">
+        <div class="cover" id="ciCover"></div>
+        <div>
+          <h2 id="ciTitle"></h2>
+          <div class="muted" id="ciAuthor"></div>
+          <div class="muted" id="ciMeta"></div>
+          <div class="ci-actions">
+            <button class="btn primary" id="ciStream">Слушать онлайн</button>
+            <button class="btn" id="ciDownload">Скачать</button>
+            <button class="btn ghost" id="ciWish">В «Хочу послушать»</button>
+            <button class="btn ghost" id="ciLink">archive.org</button>
+          </div>
+        </div>
+      </div>
+      <p class="desc" id="ciDesc"></p>
+      <ul class="ch-list" id="ciTracks"></ul>
+      <div class="dlg-actions"><button class="btn" id="ciClose">Закрыть</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="convDialog" hidden>
+    <div class="dialog small">
+      <h2>Склеиваю в M4B</h2>
+      <div class="muted" id="convTitle"></div>
+      <div class="mini big"><div id="convFill"></div></div>
+      <div class="conv-pct" id="convPct">0%</div>
+      <div class="dlg-actions"><button class="btn" id="convCancel">Отменить</button></div>
+    </div>
+  </div>
+
+  <div class="modal palette" id="palette" hidden>
+    <div class="dialog pal-dialog">
+      <input id="palInput" placeholder="Команда, глава или книга…" spellcheck="false">
+      <ul id="palList"></ul>
+    </div>
+  </div>
+
+  <!-- ================= misc overlays ================= -->
+  <div class="menu ctx" id="ctx" hidden></div>
+  <div class="downloads" id="downloads" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="scan" id="scan" hidden><span class="spinner"></span><span id="scanText"></span></div>
+  <div class="drop" id="drop" hidden><div><svg><use href="#i-plus"/></svg><b>Отпустите, чтобы добавить</b><span>Папки, аудио, EPUB, FB2, TXT, ZIP, ссылки</span></div></div>
+
+  <datalist id="seriesList"></datalist>
+  <datalist id="tagsList"></datalist>
+  <datalist id="authorList"></datalist>
+
+  <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+
+  <script src="util.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n-dict.js"></script>
+  <script src="settings-schema.js"></script>
+  <script src="engine.js"></script>
   <script src="app.js"></script>
+  <script src="player.js"></script>
+  <script src="library.js"></script>
+  <script src="stats.js"></script>
+  <script src="catalog.js"></script>
+  <script src="settings.js"></script>
+  <script src="boot.js"></script>
 </body>
 </html>

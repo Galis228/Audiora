@@ -35,7 +35,7 @@ function accentColor() {
 }
 function applyAppearance() {
   const body = document.body;
-  const st = document.documentElement.style;
+  const st = document.body.style;
   body.dataset.theme = resolvedTheme();
   body.dataset.density = S('density');
   body.dataset.cover = S('coverShape');
