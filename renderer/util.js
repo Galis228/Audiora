@@ -87,7 +87,9 @@ function paintCollage(el, books) {
 let toastTimer;
 function toast(msg, action) {
   const el = $('#toast');
+  el.classList.remove('celebrate');
   el.innerHTML = `<span>${esc(msg)}</span>`;
+  if (!el.hidden) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
   if (action) {
     const b = document.createElement('button');
     b.className = 'btn sm primary';

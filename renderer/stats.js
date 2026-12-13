@@ -52,7 +52,7 @@ function statsTick() {
   const goal = effectiveGoal() * 60;
   if (goal && !d.goalDone && d.sec >= goal) {
     d.goalDone = true;
-    toast(t('Цель дня выполнена! 🎯'));
+    celebrate(t('Цель дня выполнена! 🎯'));
     notify(t('Цель дня выполнена'), t('Вы послушали {x} сегодня', { x: fmtLong(d.sec) }));
   }
   if ((statsTick.n = (statsTick.n || 0) + 1) % 30 === 0) checkAchievements();
@@ -169,7 +169,7 @@ function checkAchievements(quiet) {
     if (def[4](c)) {
       lib.achievements[id] = Date.now();
       if (quiet) continue;
-      toast(`${icon} ${t('Достижение: {x}', { x: t(title) })}`);
+      celebrate(`${icon} ${t('Достижение: {x}', { x: t(title) })}`);
       notify(t('Новое достижение'), `${icon} ${t(title)}`);
     }
   }

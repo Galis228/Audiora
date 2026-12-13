@@ -196,6 +196,9 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); opaci
 #nav button { padding: 6px 12px; border-radius: 8px; color: var(--muted); white-space: nowrap; position: relative; }
 #nav button:hover { color: var(--text); background: var(--raised); }
 #nav button.active { color: var(--text); }
+#nav.has-ink button.active::after { display: none; }
+#navInk { position: absolute; left: 0; bottom: -9px; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; transition: transform 0.32s cubic-bezier(.3,.7,.2,1), width 0.32s cubic-bezier(.3,.7,.2,1), opacity 0.2s; }
+#nav { position: relative; }
 #nav button.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -9px; height: 2px; border-radius: 2px; background: var(--accent); }
 .search { flex: 1; max-width: 360px; margin-left: auto; position: relative; display: flex; align-items: center; }
 .search svg { position: absolute; left: 10px; width: 16px; height: 16px; color: var(--faint); pointer-events: none; }
@@ -767,6 +770,82 @@ input.seek::-webkit-slider-thumb { margin-top: -4.5px; }
 .pk.ch { background: #8fc48f; }
 .pl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph { color: var(--faint); font-size: 0.86em; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ================= motion ================= */
+/* One signature moment: the lamp behind the cover breathes while a book plays.
+   Everything else is short, quiet and answers something the user did. */
+
+body.playing #player::before { animation: lamp 7s ease-in-out infinite; }
+@keyframes lamp { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+
+.view.enter :is(.card, .row, .mood, .stat, .panel, .ach, .cont-card, #wishList > li) {
+  animation: cardIn 0.42s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 24ms);
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }
+.view.enter .stat.ring .val { animation: ringIn 1s cubic-bezier(.2,.7,.2,1) 0.15s both; }
+@keyframes ringIn { from { stroke-dashoffset: 289; } }
+.view.enter .chart .b i { animation: barUp 0.6s cubic-bezier(.2,.7,.2,1) 0.1s both; transform-origin: bottom; }
+@keyframes barUp { from { transform: scaleY(0); } }
+.view.enter .heat i { animation: fadeIn 0.6s ease 0.2s both; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+.side-tabs button.active::after { animation: inkIn 0.25s cubic-bezier(.3,.7,.2,1); }
+@keyframes inkIn { from { transform: scaleX(0.2); opacity: 0; } }
+
+.popover:not([hidden]), .menu:not([hidden]) { animation: popIn 0.16s cubic-bezier(.2,.8,.3,1); transform-origin: 50% 100%; }
+.menu:not([hidden]) { transform-origin: 0 0; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(4px); } }
+
+.play-btn svg { animation: iconIn 0.22s cubic-bezier(.2,.8,.3,1.3); }
+@keyframes iconIn { from { transform: scale(0.6) rotate(-20deg); opacity: 0; } }
+.tap { animation: tap 0.24s ease-out; }
+@keyframes tap { 40% { transform: scale(0.92); } }
+#pCover.swap, .swap { animation: swap 0.5s cubic-bezier(.2,.7,.2,1); }
+@keyframes swap { from { opacity: 0.3; transform: scale(0.94) translateY(6px); } }
+.drop { animation: drop 0.5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes drop { 0% { transform: translateY(-8px); } 60% { transform: translateY(2px); } }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 22%, transparent); } }
+.mood:hover .mi { animation: wiggle 0.5s ease-in-out; }
+@keyframes wiggle { 30% { transform: rotate(-10deg) scale(1.1); } 70% { transform: rotate(6deg) scale(1.05); } }
+.card:hover .cover { transform: translateY(-3px); }
+.g-item { animation: cardIn 0.3s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 18ms); }
+.modal:not([hidden]) .dialog { animation: pop 0.2s cubic-bezier(.2,.8,.3,1); }
+
+.toast.celebrate { background: linear-gradient(100deg, var(--text) 40%, color-mix(in srgb, var(--accent) 45%, var(--text)) 50%, var(--text) 60%); background-size: 300% 100%; animation: toast 0.2s ease-out, shine 1.6s ease 0.2s; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.spark { position: fixed; z-index: 200; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; }
+.spark:nth-child(odd) { border-radius: 50%; width: 6px; height: 6px; }
+
+@media (prefers-reduced-motion: reduce) { body.playing #player::before { animation: none; } }
+
+/* ================= guide ================= */
+
+.guide-brand { display: flex; gap: 10px; align-items: center; padding: 4px 6px 2px; }
+.guide-brand svg { width: 30px; height: 30px; color: var(--accent); }
+.guide-brand b { display: block; font: 600 16px var(--serif); }
+.guide-brand span { color: var(--muted); font-size: 0.84em; }
+#guideNav { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; flex: 1; }
+#guideNav button { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-align: left; }
+#guideNav button:hover { background: var(--raised); color: var(--text); }
+#guideNav button.active { background: var(--accent-soft); color: var(--text); }
+#guideNav small { color: var(--faint); font-variant-numeric: tabular-nums; }
+.gi { text-align: center; }
+#guideList { overflow-y: auto; padding: 16px 22px 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-content: start; flex: 1; }
+.g-item { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--radius); background: var(--raised); border: 1px solid transparent; transition: border-color .15s; }
+.g-item:hover { border-color: var(--line); }
+.g-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+.g-item h3 { margin: 0; font: 600 1.02em var(--serif); }
+.g-item p { margin: 0; color: var(--muted); font-size: 0.9em; line-height: 1.45; flex: 1; }
+.g-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.g-where { font-size: 0.8em; color: var(--faint); }
+kbd { font: 500 11.5px var(--font); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+.guide-spot { position: relative; z-index: 5; animation: guideSpot 2.4s ease-out; border-radius: 10px; }
+@keyframes guideSpot {
+  0%, 40%, 80% { box-shadow: 0 0 0 3px var(--accent), 0 0 24px 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+  20%, 60% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 
 /* ================= settings ================= */
 

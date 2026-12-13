@@ -60,6 +60,7 @@
         <button data-add="catalog"><svg><use href="#i-globe"/></svg>Из каталога бесплатных книг</button>
       </div>
     </div>
+    <button class="icon-btn" id="guideBtn" title="Гид по возможностям"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
     <button class="icon-btn" id="settingsBtn" title="Настройки"><svg><use href="#i-gear"/></svg></button>
   </header>
 
@@ -348,6 +349,23 @@
   </div>
 
   <!-- ================= dialogs ================= -->
+  <div class="modal" id="guide" hidden>
+    <div class="dialog settings-dialog guide-dialog">
+      <aside class="set-side">
+        <div class="guide-brand"><svg><use href="#i-logo"/></svg><div><b>Что умеет Audiora</b><span>Всё в одном месте</span></div></div>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="guideSearch" type="search" placeholder="Найти функцию" spellcheck="false"></label>
+        <nav id="guideNav"></nav>
+      </aside>
+      <div class="set-main">
+        <div class="set-head">
+          <h2 id="guideTitle"></h2>
+          <button class="icon-btn" id="guideClose" title="Закрыть (Esc)"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div id="guideList"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="settings" hidden>
     <div class="dialog settings-dialog">
       <aside class="set-side">
@@ -552,6 +570,8 @@
   <script src="stats.js"></script>
   <script src="catalog.js"></script>
   <script src="settings.js"></script>
+  <script src="guide.js"></script>
+  <script src="motion.js"></script>
   <script src="boot.js"></script>
 </body>
 </html>

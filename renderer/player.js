@@ -98,7 +98,7 @@ function updateUI(force) {
 
 function renderPlayState() {
   const playing = book && !engine.paused;
-  $$('.play-btn[data-act="toggle"]').forEach((b) => (b.innerHTML = playing ? ICON.pause : ICON.play));
+  $$('.play-btn[data-act="toggle"]').forEach((b) => { if (b.dataset.state !== String(!!playing)) { b.dataset.state = String(!!playing); b.innerHTML = playing ? ICON.pause : ICON.play; } });
   const hero = $('.cont-card [data-hero-play]');
   if (hero) hero.innerHTML = book && $('.cont-card').dataset.id === book.id && playing ? ICON.pause : ICON.play;
   document.body.classList.toggle('playing', !!playing);
@@ -920,7 +920,7 @@ function paletteItems() {
   }
   act(t('Библиотека'), () => setView('library')); act(t('Каталог бесплатных книг'), () => setView('catalog'));
   act(t('Статистика'), () => setView('stats')); act(t('Хочу послушать'), () => setView('wish')); act(t('Полки и серии'), () => setView('shelves'));
-  act(t('Настройки'), () => openSettings()); act(t('«Что послушать?»'), randomBook); act(t('Мини-плеер'), () => api.toggleMini());
+  act(t('Настройки'), () => openSettings()); act(t('Гид по возможностям'), openGuide); act(t('«Что послушать?»'), randomBook); act(t('Мини-плеер'), () => api.toggleMini());
   act(t('Добавить по ссылке (YouTube, подкаст)…'), openAddUrl); act(t('Поиск дубликатов'), openDuplicates);
   act(t('Полный экран'), () => api.setFullScreen());
   for (const b of lib.books) items.push({ label: b.title, hint: b.author || '', kind: 'book', run: () => { openBook(b, true); showPlayer(); } });

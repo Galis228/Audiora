@@ -601,6 +601,7 @@ function finishCurrentBook() {
     b.finishedAt = Date.now();
     statsBookFinished(b);
     notify(t('Книга дослушана'), b.title);
+    celebrate(t('Книга дослушана: {x} 🎉', { x: b.title }), $('#player').hidden ? $('#bar .play-btn') : $('#pCover'));
   }
   persist();
   renderAll();
@@ -656,6 +657,7 @@ onMedia('time', () => {
   // auto-finish threshold (e.g. 98%)
   if (!book.finished && S('finishedAt') < 100 && bookProgress(book) * 100 >= S('finishedAt') && !engine.paused) {
     book.finished = true; book.finishedAt = Date.now(); statsBookFinished(book); renderAll(); updateFinishBtn();
+    celebrate(t('Книга дослушана: {x} 🎉', { x: book.title }), $('#player').hidden ? $('#bar .play-btn') : $('#pCover'));
   }
   updateUI();
 });
@@ -801,6 +803,8 @@ async function init() {
   initSettingsUI();
   initPlayerUI();
   initStats();
+  initGuide();
+  initMotion();
   syncWatchers();
   $('#sort').value = S('sort');
   $('#hideDone').checked = S('hideFinished');
