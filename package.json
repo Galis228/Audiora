@@ -1,5 +1,5 @@
 {
-  "name": "skazitel",
+  "name": "audiora",
   "version": "1.0.0",
   "description": "Плеер аудиокниг для Windows",
   "main": "main.js",
@@ -18,16 +18,16 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
   },
-  "productName": "Skazitel",
+  "productName": "Audiora",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Galis228/Skazitel.git"
+    "url": "https://github.com/Galis228/Audiora.git"
   },
   "build": {
-    "appId": "io.github.galis228.skazitel",
-    "productName": "Skazitel",
-    "executableName": "Skazitel",
-    "artifactName": "Skazitel-Setup-${version}.${ext}",
+    "appId": "io.github.galis228.audiora",
+    "productName": "Audiora",
+    "executableName": "Audiora",
+    "artifactName": "Audiora-Setup-${version}.${ext}",
     "files": [
       "main.js",
       "preload.js",
@@ -55,14 +55,14 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Сказитель",
+      "shortcutName": "Audiora",
       "deleteAppDataOnUninstall": false
     },
     "publish": [
       {
         "provider": "github",
         "owner": "Galis228",
-        "repo": "Skazitel",
+        "repo": "Audiora",
         "releaseType": "release"
       }
     ]
