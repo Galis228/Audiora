@@ -76,7 +76,7 @@
 Каталог не ответил | Каталог не відповів | The catalog didn’t respond
 Проверьте подключение к интернету и попробуйте ещё раз. Книги из вашей библиотеки работают без сети. | Перевірте підключення до інтернету й спробуйте ще раз. Книжки з вашої бібліотеки працюють без мережі. | Check your internet connection and try again. Books in your library work offline.
 Сервер LibriVox или Internet Archive сейчас недоступен. Попробуйте чуть позже. | Сервер LibriVox або Internet Archive зараз недоступний. Спробуйте трохи згодом. | LibriVox or Internet Archive is unavailable right now. Try again a bit later.
-Повторить | Повторити | Try again
+Повторить | Повторити | Replay
 Найдено: {n} | Знайдено: {n} | Found: {n}
 Ничего не найдено. Попробуйте другой язык, «Весь Internet Archive» или другое написание (например, латиницей). | Нічого не знайдено. Спробуйте іншу мову, «Увесь Internet Archive» або інше написання (наприклад, латиницею). | Nothing found. Try another language, “All of Internet Archive” or a different spelling.
 В библиотеке | У бібліотеці | In library

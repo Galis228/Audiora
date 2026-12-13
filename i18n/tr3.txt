@@ -262,3 +262,4 @@ https://www.youtube.com/@канал или https://…/feed.xml | https://www.yo
 Команда, глава или книга… | Команда, розділ або книжка… | Command, chapter or book…
 Отпустите, чтобы добавить | Відпустіть, щоб додати | Drop to add
 Папки, аудио, EPUB, FB2, TXT, ZIP, ссылки | Теки, аудіо, EPUB, FB2, TXT, ZIP, посилання | Folders, audio, EPUB, FB2, TXT, ZIP, links
+Попробовать снова | Спробувати знову | Try again
