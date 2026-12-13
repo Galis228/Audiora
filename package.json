@@ -1,6 +1,6 @@
 {
   "name": "audiora",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Плеер аудиокниг для Windows: библиотека, статистика, онлайн-каталоги и тонкая настройка звука",
   "main": "main.js",
   "scripts": {
