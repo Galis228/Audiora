@@ -1,12 +1,14 @@
 {
   "name": "audiora",
-  "version": "1.0.1",
-  "description": "Плеер аудиокниг для Windows",
+  "version": "2.0.0",
+  "description": "Плеер аудиокниг для Windows: библиотека, статистика, онлайн-каталоги и тонкая настройка звука",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis",
-    "release": "electron-builder --win nsis --publish always"
+    "release": "electron-builder --win nsis --publish always",
+    "i18n": "node i18n/build.js",
+    "icons": "node build/make-icons.js"
   },
   "author": "Galis228",
   "license": "MIT",
@@ -33,8 +35,11 @@
     "artifactName": "Audiora-Setup-${version}.${ext}",
     "files": [
       "main.js",
+      "main/**",
       "preload.js",
+      "preload-mini.js",
       "renderer/**",
+      "assets/**",
       "build/icon.png",
       "package.json"
     ],
@@ -67,6 +72,26 @@
         "owner": "Galis228",
         "repo": "Audiora",
         "releaseType": "draft"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "m4b",
+        "name": "Audiobook",
+        "description": "Аудиокнига",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "epub",
+          "fb2"
+        ],
+        "name": "Ebook",
+        "description": "Книга",
+        "role": "Viewer"
       }
     ]
   }
