@@ -295,16 +295,55 @@ const SEARCH_SCRIPT = `(() => {
 
 const SEARCH_HINT = { uk: 'аудіокнига', ru: 'аудиокнига', en: 'audiobook' };
 
+// YouTube's own search endpoint (the one its web page calls) answers with the
+// same data as the page, without rendering it: a second instead of tens of
+// seconds. The page is kept as a fallback in case the endpoint changes.
+const WEB_CLIENT_VERSION = '2.20261210.10.00';
+const searchCache = new Map(); // key -> { at, items }
+
+async function apiSearch(q, hl) {
+  const ses = getSession();
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await ses.fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
+      method: 'POST',
+      signal: ac.signal,
+      headers: { 'Content-Type': 'application/json', 'User-Agent': DESKTOP_UA, Origin: 'https://www.youtube.com',
+        'X-YouTube-Client-Name': '1', 'X-YouTube-Client-Version': WEB_CLIENT_VERSION },
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: WEB_CLIENT_VERSION, hl, gl: hl === 'en' ? 'US' : 'UA' } }, query: q }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    // reuse the page parser on the JSON: it only reads window.ytInitialData
+    const out = new Function('window', 'return ' + SEARCH_SCRIPT)({ ytInitialData: data });
+    return (out && out.videos) || [];
+  } finally { clearTimeout(timer); }
+}
+
 async function search({ query = '', lang = '' } = {}) {
   const hint = SEARCH_HINT[lang] || 'audiobook';
   const q = /аудіо|аудио|audio/i.test(query) ? query : `${query} ${hint}`.trim();
   const hl = lang === 'uk' ? 'uk' : lang === 'en' ? 'en' : 'ru';
-  const r = await scrape(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&hl=${hl}`, SEARCH_SCRIPT, 60000, { scrollMax: 80 });
-  return r.videos
+  const key = hl + '|' + q.toLowerCase();
+  const hit = searchCache.get(key);
+  if (hit && Date.now() - hit.at < 30 * 60e3) return hit.items;
+  let videos = [];
+  try { videos = await apiSearch(q, hl); } catch { /* fall back to the page */ }
+  if (videos.length < 3) {
+    const r = await scrape(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&hl=${hl}`, SEARCH_SCRIPT, 40000, { scrollMax: 40 });
+    videos = r.videos;
+  }
+  const items = videos
     // audiobooks are long: drop clips, trailers and shorts (unknown length is kept)
     .filter((v) => v.kind === 'playlist' || !v.duration || v.duration >= 8 * 60)
-    .map((v) => ({ ...v, thumb: v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+    .map((v) => ({ ...v, thumb: v.thumb || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
       url: v.kind === 'playlist' ? `https://www.youtube.com/playlist?list=${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }));
+  if (items.length) {
+    searchCache.set(key, { at: Date.now(), items });
+    if (searchCache.size > 60) searchCache.delete(searchCache.keys().next().value);
+  }
+  return items;
 }
 
 /* ---------- player ---------- */
@@ -317,27 +356,38 @@ let videoVisible = false;
 let lowData = true;
 
 // Data saver: YouTube sends picture and sound as separate streams, so the
-// picture can drop to 144p while the sound stays the same. The hidden player
-// window is also kept tiny, so the adaptive player never asks for more.
+// picture is held at 360p while the sound stays the same. The hidden player
+// window is also kept at 640×360, so the adaptive player never asks for more.
 // When the video window is shown, normal quality comes back.
 const qualityScript = () => {
-  const q = lowData && !videoVisible ? 'tiny' : 'default';
+  const q = lowData ? 'medium' : 'default';
   return `(() => { const p = document.getElementById('movie_player'); if (!p) return;
     try { p.setPlaybackQualityRange && p.setPlaybackQualityRange('${q}', '${q}'); p.setPlaybackQuality && p.setPlaybackQuality('${q}'); } catch (e) {} })()`;
 };
 function applyQuality() {
   if (!player || player.isDestroyed()) return;
-  if (!videoVisible) player.setContentSize(lowData ? 256 : 960, lowData ? 144 : 540);
+  if (!videoVisible) player.setContentSize(lowData ? 640 : 960, lowData ? 360 : 540);
   exec(qualityScript());
 }
 
+// Errors: the classic player overlay, and YouTube's newer full-page embed
+// error ("Video unavailable … the owner has disabled playback on other
+// websites"), which has no stable class name, so its text is checked too.
 const STATE_SCRIPT = `(() => {
   const v = document.querySelector('video');
-  const err = document.querySelector('.ytp-error, .ytp-error-content');
+  const shown = (el) => !!(el && (el.offsetParent || el.getClientRects().length));
+  const errEl = document.querySelector('.ytp-error, .ytp-error-content, .ytp-embed-error, [class*="embed-error"], yt-playability-error-supported-renderers');
+  let error = shown(errEl) ? (errEl.innerText || 'error').trim() : '';
+  if (!error && !(v && v.readyState > 0) && document.body) {
+    const text = document.body.innerText.slice(0, 3000);
+    if (/Видео недоступно|Відео недоступне|Video unavailable|запретил его просмотр|заборонив його перегляд|disabled playback on other/i.test(text)) {
+      error = text.split('\\n').map((x) => x.trim()).filter(Boolean).slice(0, 2).join(' — ') || 'unavailable';
+    }
+  }
   const ad = document.querySelector('.ad-showing');
-  if (!v) return { ready: false, error: err ? (err.innerText || 'error') : '' };
+  if (!v) return { ready: false, error };
   return { ready: v.readyState > 0, t: v.currentTime, d: v.duration || 0, paused: v.paused, ended: v.ended,
-    rate: v.playbackRate, error: err && err.offsetParent ? (err.innerText || 'error') : '', ad: !!ad };
+    rate: v.playbackRate, error, ad: !!ad };
 })()`;
 
 function exec(js) {
@@ -348,7 +398,7 @@ function exec(js) {
 function ensurePlayer() {
   if (player && !player.isDestroyed()) return player;
   player = hiddenWindow();
-  if (lowData) player.setContentSize(256, 144);
+  if (lowData) player.setContentSize(640, 360);
   player.setTitle('Audiora — YouTube');
   player.setMenuBarVisibility(false);
   player.on('close', (e) => { if (!player.forceClose) { e.preventDefault(); player.hide(); videoVisible = false; applyQuality(); send('yt:video-visible', false); } });
@@ -361,7 +411,7 @@ let loadSeq = 0;
 async function load(id, start = 0, opts = {}) {
   const seq = ++loadSeq;
   const w = ensurePlayer();
-  current = { id, start, rate: opts.rate || 1, volume: opts.volume ?? 1 };
+  current = { id, start, rate: opts.rate || 1, volume: opts.volume ?? 1, autoplay: !!opts.autoplay };
   triedWatch = !!opts.watch;
   const url = opts.watch
     ? `https://www.youtube.com/watch?v=${id}&t=${Math.floor(start)}s`
@@ -373,8 +423,9 @@ async function load(id, start = 0, opts = {}) {
     return;
   }
   if (!pollTimer) pollTimer = setInterval(poll, 400);
-  // without autoplay the embed has no media until "play" (see command below)
-  if (!opts.autoplay || seq !== loadSeq) return;
+  // without autoplay the embed has no media until "play" (see command below);
+  // the watch page starts on its own, so there it is paused below instead
+  if ((!opts.autoplay && !opts.watch) || seq !== loadSeq) return;
   // wait for the <video> element, then apply start position / rate / volume
   for (let i = 0; i < 40; i++) {
     if (seq !== loadSeq) return; // a newer load took over
@@ -400,7 +451,8 @@ async function poll() {
   if (s.error && !triedWatch && current) {
     // some videos forbid embedding – fall back to the regular watch page
     triedWatch = true;
-    load(current.id, current.start, { watch: true, autoplay: true });
+    // keep the paused/playing intent: a paused book must not start by itself
+    load(current.id, current.start, { watch: true, autoplay: current.autoplay, rate: current.rate, volume: current.volume });
     return;
   }
   send('yt:state', s);

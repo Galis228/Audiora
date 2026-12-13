@@ -107,7 +107,7 @@ function catalogQuery(q) {
 
 let catReq = 0;
 async function catalogSearch(more = false) {
-  if (!more) { cat.page = 1; cat.items = []; }
+  if (!more) { cat.page = 1; cat.items = []; $('#catGrid').innerHTML = ''; }
   const req = ++catReq;
   cat.loading = true;
   $('#catStatus').innerHTML = `<span class="spinner"></span> ${esc(t('Поиск…'))}`;

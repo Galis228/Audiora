@@ -266,7 +266,7 @@ https://www.youtube.com/@канал или https://…/feed.xml | https://www.yo
 Ещё {n} | Ще {n} | {n} more
 Свернуть | Згорнути | Show less
 Экономить трафик на YouTube | Заощаджувати трафік на YouTube | Save data on YouTube
-Видео грузится в 144p, звук — в обычном качестве. Пока окно с видео открыто, качество обычное. | Відео вантажиться в 144p, звук — у звичайній якості. Поки вікно з відео відкрите, якість звичайна. | Video loads at 144p, sound stays at full quality. While the video window is open, quality is normal.
+Видео грузится в 360p, звук — в обычном качестве. Выключите, чтобы YouTube сам выбирал качество. | Відео вантажиться в 360p, звук — у звичайній якості. Вимкніть, щоб YouTube сам обирав якість. | Video loads at 360p, sound stays at full quality. Turn off to let YouTube choose the quality.
 Аккаунт YouTube | Акаунт YouTube | YouTube account
 Войдите в свой аккаунт, и плеер будет играть от вашего имени. С подпиской YouTube Premium рекламы не будет. | Увійдіть у свій акаунт, і плеєр гратиме від вашого імені. З підпискою YouTube Premium реклами не буде. | Sign in and the player plays as you. With YouTube Premium there are no ads.
 Проверяю… | Перевіряю… | Checking…

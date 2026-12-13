@@ -211,7 +211,7 @@ const SETTINGS = [
     { key: 'catalogSource', type: 'select', label: 'Источник каталога', def: 'librivox', options: [['librivox', 'LibriVox'], ['archive', 'Весь Internet Archive'], ['youtube', 'YouTube']] },
     { key: 'ytVideo', type: 'bool', label: 'Показывать окно с видео YouTube', def: false },
     { key: 'ytAccount', type: 'action', label: 'Аккаунт YouTube', desc: 'Войдите в свой аккаунт, и плеер будет играть от вашего имени. С подпиской YouTube Premium рекламы не будет.', action: 'ytAccount' },
-    { key: 'ytLowData', type: 'bool', label: 'Экономить трафик на YouTube', desc: 'Видео грузится в 144p, звук — в обычном качестве. Пока окно с видео открыто, качество обычное.', def: true },
+    { key: 'ytLowData', type: 'bool', label: 'Экономить трафик на YouTube', desc: 'Видео грузится в 360p, звук — в обычном качестве. Выключите, чтобы YouTube сам выбирал качество.', def: true },
     { key: 'feedRefresh', type: 'select', label: 'Проверять новые выпуски подкастов и каналов', def: 360, num: true, options: [[0, 'Только вручную'], [60, 'Каждый час'], [360, 'Каждые 6 часов'], [1440, 'Раз в день']] },
   ] },
 

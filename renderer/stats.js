@@ -11,7 +11,10 @@ function stats() {
 function today() {
   const d = stats().days;
   const k = dayKey();
-  return (d[k] ||= { sec: 0, content: 0, books: {}, hours: {} });
+  const day = (d[k] ||= {});
+  // fill in fields a partial or older record may lack
+  day.sec ||= 0; day.content ||= 0; day.books ||= {}; day.hours ||= {};
+  return day;
 }
 
 /* ================= tracking ================= */
@@ -211,6 +214,8 @@ function renderStats() {
     max = Math.max(max, v);
     bars.push({ v, x });
   }
+  // keep the goal line inside the chart even before the goal is ever reached
+  if (goal) max = Math.max(max, goal * 1.15);
   $('#chart30').innerHTML = bars.map(({ v, x }) => `<div class="b${goal && v >= goal ? ' goal' : ''}" title="${esc(dateStr(x))}: ${esc(fmtLong(v))}"><i style="height:${(v / max) * 100}%"></i><span>${x.getDate()}</span></div>`).join('')
     + (goal ? `<div class="goal-line" style="bottom:calc(${(goal / max) * 100}% * 0.86 + 18px)"></div>` : '');
 
