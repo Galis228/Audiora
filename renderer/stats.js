@@ -335,7 +335,9 @@ function planInfo(b) {
   const daysLeft = Math.max(1, Math.ceil((end - new Date(dayKey() + 'T00:00:00')) / 864e5));
   const rate = rateFor(b) || 1;
   const left = Math.max(0, (b.duration || 0) - bookPos(b)) / rate;
-  return { daysLeft, left, perDay: left / daysLeft, late: end < new Date(), end };
+  // the daily share is fixed at the start of the day, so listening today doesn't shrink it
+  const doneToday = lib.stats?.days?.[dayKey()]?.books?.[b.id] || 0;
+  return { daysLeft, left, perDay: (left + doneToday) / daysLeft, late: end < new Date(), end };
 }
 /* the daily goal grows to whatever the deadlines need */
 function effectiveGoal() {

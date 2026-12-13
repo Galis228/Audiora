@@ -94,7 +94,11 @@ function initMotion() {
   renderBookmarks = function () {
     origRenderBookmarks.apply(this, arguments);
     const n = book?.bookmarks.length ?? 0;
-    if (book === bmBook && n > bmCount) { tapAnim($('#player [data-tool="bookmark"] svg'), 'drop'); tapAnim($('#bookmarkList li:last-child'), 'flash'); }
+    if (book === bmBook && n > bmCount) {
+      tapAnim($('#player [data-tool="bookmark"] svg'), 'drop');
+      const newest = book.bookmarks.reduce((m, x, i) => ((x.created || 0) > (book.bookmarks[m].created || 0) ? i : m), 0);
+      tapAnim($$('#bookmarkList > li')[newest], 'flash');
+    }
     bmBook = book; bmCount = n;
   };
   document.addEventListener('click', (e) => {

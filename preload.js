@@ -77,6 +77,7 @@ contextBridge.exposeInMainWorld('api', {
   convertCancel: () => ipcRenderer.invoke('convert:cancel'),
   onConvertProgress: on('convert:progress'),
   detectSilences: (file, duration) => ipcRenderer.invoke('silences:detect', file, duration),
+  cancelSilences: () => ipcRenderer.invoke('silences:cancel'),
   onSilencesProgress: on('silences:progress'),
 
   update: {

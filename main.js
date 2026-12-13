@@ -37,7 +37,7 @@ function writeLibraryNow() {
 let updateState = { status: 'idle' };
 function setUpdate(state) {
   updateState = state;
-  win?.webContents.send('update:state', state);
+  if (win && !win.isDestroyed()) win.webContents.send('update:state', state);
 }
 
 function initUpdater() {
@@ -143,7 +143,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.on('library:save', (_e, data) => {
       pendingData = data;
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(writeLibraryNow, 400);
+      saveTimer = setTimeout(() => { try { writeLibraryNow(); } catch (err) { console.error(err); } }, 400);
     });
     ipcMain.on('library:save-sync', (e, data) => {
       pendingData = data;

@@ -171,11 +171,13 @@ function init(mainWindow) {
     return converter.toM4b({ ...job, cover, output: r.filePath }, (p) => send('convert:progress', p));
   }));
   ipcMain.handle('convert:cancel', () => converter.cancel());
+  ipcMain.handle('silences:cancel', () => converter.cancelSilences());
   ipcMain.handle('silences:detect', safe((file, duration) => converter.detectSilences(file, duration, (p) => send('silences:progress', p))));
 
   app.on('before-quit', () => {
     youtube.shutdown();
     converter.cancel();
+    converter.cancelSilences();
     for (const w of watchers.values()) w.close();
     watchers.clear();
   });

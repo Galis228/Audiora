@@ -544,4 +544,4 @@ async function chaptersByPauses(b) {
     toast(t('Глав создано: {n}', { n: cuts.length }));
   };
 }
-$('#pauseCancel').addEventListener('click', () => { pauseJob++; api.convertCancel(); closeModal('pauseDialog'); });
+$('#pauseCancel').addEventListener('click', () => { pauseJob++; api.cancelSilences(); closeModal('pauseDialog'); });

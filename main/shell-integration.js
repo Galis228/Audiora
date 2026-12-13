@@ -21,7 +21,7 @@ function cmd(c, arg) {
 }
 
 function showMain() {
-  if (!main) return;
+  if (!main || main.isDestroyed()) return;
   if (main.isMinimized()) main.restore();
   main.show();
   main.focus();
@@ -61,7 +61,7 @@ const truncate = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s ||
 
 function createTray() {
   tray = new Tray(icon('tray.png'));
-  tray.on('click', () => (main.isVisible() && main.isFocused() ? main.hide() : showMain()));
+  tray.on('click', () => (main && main.isVisible() && main.isFocused() ? main.hide() : showMain()));
   buildTrayMenu();
 }
 
@@ -145,6 +145,13 @@ function init(mainWindow) {
   main = mainWindow;
   createTray();
 
+  main.on('closed', () => {
+    main = null;
+    if (mini && !mini.isDestroyed()) mini.destroy();
+    if (tray) { tray.destroy(); tray = null; }
+    clearInterval(callTimer); callTimer = null;
+    app.quit();
+  });
   main.on('close', (e) => {
     if (!app.isQuitting && settings.closeToTray) {
       e.preventDefault();

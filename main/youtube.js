@@ -1,7 +1,7 @@
 'use strict';
 // YouTube audiobooks: metadata via the public watch/playlist pages, playback in
 // YouTube's own embedded player inside a hidden window (nothing is downloaded).
-const { BrowserWindow, session } = require('electron');
+const { BrowserWindow, session, shell } = require('electron');
 
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 const REFERRER = 'https://galis228.github.io/Audiora/';
@@ -37,10 +37,16 @@ function getSession() {
 }
 
 function hiddenWindow() {
-  return new BrowserWindow({
+  const w = new BrowserWindow({
     show: false, width: 960, height: 600,
     webPreferences: { session: getSession(), sandbox: true, contextIsolation: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' },
   });
+  // links clicked in the visible video window open in the browser, never in a new app window
+  w.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  return w;
 }
 
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));

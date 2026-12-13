@@ -554,13 +554,16 @@ $('#voicePlay').addEventListener('click', () => {
   else if (voice.file) playVoiceUrl(`media://local/${encodeURIComponent(voice.file)}`);
 });
 let voicePlayer = null;
+let voiceResumeBook = false;
 function playVoiceUrl(url, revoke) {
+  const carried = !!voicePlayer && voiceResumeBook;
   stopVoicePlayback();
   const a = new Audio(url);
   voicePlayer = a;
   a.dataset.url = url;
   if (S('device') && a.setSinkId) a.setSinkId(S('device')).catch(() => {});
-  const wasPlaying = book && !engine.paused;
+  const wasPlaying = carried || (book && !engine.paused);
+  voiceResumeBook = !!wasPlaying;
   if (wasPlaying) engine.pause();
   const done = () => {
     if (revoke) URL.revokeObjectURL(url);
@@ -594,7 +597,13 @@ async function commitVoice(bm) {
   voice.blob = null;
   voice.dropOld = false;
 }
+let savingBookmark = false;
 async function saveBookmark() {
+  if (savingBookmark) return;
+  savingBookmark = true;
+  try { await saveBookmarkNow(); } finally { savingBookmark = false; }
+}
+async function saveBookmarkNow() {
   const d = $('#bmDialog');
   const note = $('#bmNote').value.trim();
   const quote = $('#bmQuote').value.trim();

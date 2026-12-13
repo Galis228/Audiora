@@ -72,7 +72,8 @@ async function toM4b({ tracks, chapters, title, author, narrator, year, cover, o
   }
 }
 
-function cancel() { if (running) running.kill(); if (detecting) detecting.kill(); }
+function cancel() { if (running) running.kill(); }
+function cancelSilences() { if (detecting) detecting.kill(); }
 
 /* ---------- silences (for splitting one-file books into chapters) ---------- */
 
@@ -110,4 +111,4 @@ function detectSilences(file, duration, onProgress) {
   });
 }
 
-module.exports = { toM4b, cancel, detectSilences };
+module.exports = { toM4b, cancel, detectSilences, cancelSilences };
