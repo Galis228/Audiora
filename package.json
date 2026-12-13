@@ -1,6 +1,6 @@
 {
   "name": "audiora",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Плеер аудиокниг для Windows",
   "main": "main.js",
   "scripts": {
@@ -63,7 +63,7 @@
         "provider": "github",
         "owner": "Galis228",
         "repo": "Audiora",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   }
