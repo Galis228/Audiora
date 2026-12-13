@@ -49,7 +49,7 @@ function statsTick() {
   if (book.kind === 'text') s.flags.tts = true;
   if (book.kind === 'yt') s.flags.yt = true;
   if (book.kind === 'podcast') s.flags.podcast = true;
-  const goal = S('goal') * 60;
+  const goal = effectiveGoal() * 60;
   if (goal && !d.goalDone && d.sec >= goal) {
     d.goalDone = true;
     toast(t('Цель дня выполнена! 🎯'));
@@ -123,7 +123,7 @@ const ACH = [
   ['saved10', '🚀', 'Скорость света', 'Сэкономить 10 часов', (c) => c.saved >= 36000],
   ['author5', '❤️', 'Любимый автор', 'Дослушать 5 книг одного автора', (c) => c.maxAuthor >= 5],
   ['series', '🔗', 'Вся серия', 'Дослушать все книги серии', (c) => c.seriesDone],
-  ['classic', '🌻', 'Класика', 'Дослушать книгу Шевченко, Франко, Лесі Українки, Толстого, Чехова, Гоголя или Пушкина', (c) => c.classic],
+  ['classic', '🌻', 'Классика', 'Дослушать книгу классика: Шевченко, Франко, Толстой, Чехов…', (c) => c.classic],
   ['bm10', '🔖', 'Внимательный слушатель', 'Поставить 10 закладок', (c) => c.bookmarks >= 10],
   ['quote5', '✍️', 'Цитатник', 'Сохранить 5 цитат', (c) => c.quotes >= 5],
   ['catalog', '🗺️', 'Исследователь', 'Скачать книгу из каталога', (c) => c.flags.catalog],
@@ -183,7 +183,7 @@ function renderStats() {
   if (view !== 'stats') return;
   const s = stats();
   const d = s.days[dayKey()] || { sec: 0 };
-  const goal = S('goal') * 60;
+  const goal = effectiveGoal() * 60;
   const pct = goal ? clamp(d.sec / goal, 0, 1) : 0;
   const weekStart = new Date();
   const dow = (weekStart.getDay() + (S('weekMonday') ? 6 : 0)) % 7;
@@ -222,6 +222,8 @@ function renderStats() {
     const at = lib.achievements[id];
     return `<div class="ach ${at ? 'on' : ''}" title="${esc(t(desc))}${at ? ' · ' + esc(dateStr(new Date(at))) : ''}"><span class="ai">${icon}</span><b>${esc(t(title))}</b><small>${esc(t(desc))}</small></div>`;
   }).join('');
+  renderPlans();
+  renderHeatmap();
   $('#achCount').textContent = `${Object.keys(lib.achievements).length} / ${ACH.length}`;
   renderYear();
 }
@@ -270,7 +272,7 @@ function renderYear() {
     covers.appendChild(c);
   });
 }
-$('#yearSel').addEventListener('change', (e) => { statsYear = +e.target.value; renderYear(); });
+$('#yearSel').addEventListener('change', (e) => { statsYear = +e.target.value; renderYear(); renderHeatmap(); });
 $('#yearSave').addEventListener('click', async () => {
   const r = $('#yearCard').getBoundingClientRect();
   const z = api.getZoom();
@@ -279,6 +281,107 @@ $('#yearSave').addEventListener('click', async () => {
     rect: { x: Math.round(r.left * z), y: Math.round(r.top * z), width: Math.round(r.width * z), height: Math.round(r.height * z) },
   });
   if (file) toast(t('Сохранено: {x}', { x: file }));
+});
+
+/* ================= listening calendar (year heatmap) ================= */
+
+function renderHeatmap() {
+  const days = stats().days;
+  const Y = statsYear;
+  const first = new Date(Y, 0, 1), last = new Date(Y, 11, 31);
+  const mon = S('weekMonday');
+  const lead = (first.getDay() + (mon ? 6 : 0)) % 7;
+  const vals = Object.entries(days).filter(([k]) => k.startsWith(String(Y))).map(([, d]) => d.sec).filter((v) => v > 30).sort((a, b) => a - b);
+  // quantile steps so one marathon day doesn't flatten the rest
+  const q = (p) => vals[Math.min(vals.length - 1, Math.floor(p * vals.length))] || 0;
+  const steps = [q(0.25), q(0.5), q(0.8)];
+  const level = (v) => (v <= 30 ? 0 : v <= steps[0] ? 1 : v <= steps[1] ? 2 : v <= steps[2] ? 3 : 4);
+  const wd = [...Array(7)].map((_, i) => new Date(2024, 0, (mon ? 1 : 7) + i).toLocaleDateString(LOCALE, { weekday: 'short' }));
+  const html = ['<span></span>', ...wd.map((w, i) => `<span class="wd">${i % 2 === 0 ? esc(w) : ''}</span>`)];
+  const todayK = dayKey();
+  const d = new Date(first);
+  d.setDate(d.getDate() - lead);
+  let total = 0, active = 0;
+  while (d <= last || (d.getDay() + (mon ? 6 : 0)) % 7 !== 0) {
+    if ((d.getDay() + (mon ? 6 : 0)) % 7 === 0) {
+      // month label above the first week that contains a 1st within the year
+      const end = new Date(d); end.setDate(end.getDate() + 6);
+      const m1 = d.getDate() === 1 && d.getFullYear() === Y ? d : end.getDate() < 7 && end.getFullYear() === Y ? new Date(Y, end.getMonth(), 1) : null;
+      html.push(`<span class="m">${m1 ? esc(m1.toLocaleDateString(LOCALE, { month: 'short' })) : ''}</span>`);
+    }
+    const k = dayKey(d);
+    if (d.getFullYear() !== Y) html.push('<i class="out"></i>');
+    else {
+      const v = days[k]?.sec || 0;
+      total += v; if (v > 30) active++;
+      html.push(`<i class="l${level(v)}${k === todayK ? ' today' : ''}" title="${esc(dateStr(d, { weekday: 'short', day: 'numeric', month: 'long' }))}: ${esc(v > 30 ? fmtLong(v) : t('нет прослушиваний'))}"></i>`);
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  $('#heatmap').innerHTML = html.join('');
+  $('#heatSum').textContent = active ? t('{a} · {b} за {y}', { a: pl(active, 'day'), b: fmtLong(total), y: Y }) : '';
+}
+
+/* ================= "will I make it?": deadline planner ================= */
+
+function planInfo(b) {
+  if (!b.deadline || b.finished) return null;
+  const end = new Date(b.deadline + 'T23:59:59');
+  const daysLeft = Math.max(1, Math.ceil((end - new Date(dayKey() + 'T00:00:00')) / 864e5));
+  const rate = rateFor(b) || 1;
+  const left = Math.max(0, (b.duration || 0) - bookPos(b)) / rate;
+  return { daysLeft, left, perDay: left / daysLeft, late: end < new Date(), end };
+}
+/* the daily goal grows to whatever the deadlines need */
+function effectiveGoal() {
+  let need = 0;
+  for (const b of lib.books) { const p = planInfo(b); if (p && !p.late) need += p.perDay; }
+  return Math.max(S('goal'), Math.ceil(need / 60 / 5) * 5);
+}
+function renderPlans() {
+  const list = lib.books.map((b) => [b, planInfo(b)]).filter(([, p]) => p).sort((a, b) => a[1].end - b[1].end);
+  $('#plansPanel').hidden = !list.length;
+  $('#plansList').innerHTML = list.map(([b, p]) => `<li data-id="${esc(b.id)}" class="${p.late ? 'late' : ''}">
+    <span class="pt">${esc(b.title)}</span>
+    <span class="pd">${p.late ? esc(t('срок прошёл')) : esc(fmtLong(p.perDay))}<small>${p.late ? '' : esc(t('в день'))}</small></span>
+    <span class="ps">${esc(t('до {d} · осталось {x}', { d: dateStr(p.end), x: fmtLong(p.left) }))}</span></li>`).join('');
+}
+$('#plansList').addEventListener('click', (e) => {
+  const b = lib.books.find((x) => x.id === e.target.closest('li')?.dataset.id);
+  if (b) openPlan(b);
+});
+
+let planBook = null;
+function openPlan(b) {
+  planBook = b;
+  $('#planTitle').textContent = b.title;
+  const def = new Date(Date.now() + 14 * 864e5);
+  $('#planDate').value = b.deadline || dayKey(def);
+  $('#planDate').min = dayKey();
+  $('#planClear').hidden = !b.deadline;
+  renderPlanCalc();
+  openModal('planDialog');
+}
+function renderPlanCalc() {
+  const b = planBook;
+  if (!b) return;
+  const p = planInfo({ ...b, deadline: $('#planDate').value, finished: false });
+  if (!p) { $('#planCalc').textContent = ''; return; }
+  const usual = Object.values(stats().days).slice(-14).reduce((a, d) => a + d.sec, 0) / 14;
+  $('#planCalc').innerHTML = t('Осталось {x} при скорости {r}×. Нужно <b>{d} в день</b> в течение {n}.', {
+    x: esc(fmtLong(p.left)), r: (rateFor(b) || 1).toLocaleString(LOCALE), d: esc(fmtLong(p.perDay)), n: esc(pl(p.daysLeft, 'day')),
+  }) + (usual > 60 ? '<br>' + esc(p.perDay <= usual ? t('Вы обычно слушаете {x} в день — успеваете.', { x: fmtLong(usual) }) : t('Вы обычно слушаете {x} в день — придётся прибавить.', { x: fmtLong(usual) })) : '');
+}
+$('#planDate').addEventListener('input', renderPlanCalc);
+$('#planCancel').addEventListener('click', () => closeModal('planDialog'));
+$('#planClear').addEventListener('click', () => { delete planBook.deadline; persist(); closeModal('planDialog'); renderStats(); toast(t('Срок убран')); });
+$('#planSave').addEventListener('click', () => {
+  if (!$('#planDate').value) return;
+  planBook.deadline = $('#planDate').value;
+  persist();
+  closeModal('planDialog');
+  renderStats();
+  toast(t('Цель дня теперь {x}', { x: fmtLong(effectiveGoal() * 60) }));
 });
 
 /* ================= reminders ================= */
@@ -291,9 +394,9 @@ function initStats() {
     const now = new Date();
     const [h, m] = S('goalReminderAt').split(':').map(Number);
     const d = today();
-    if (now.getHours() === h && now.getMinutes() === m && !d.reminded && d.sec < S('goal') * 60) {
+    if (now.getHours() === h && now.getMinutes() === m && !d.reminded && d.sec < effectiveGoal() * 60) {
       d.reminded = true;
-      notify(t('Время послушать книгу 🎧'), t('До цели дня осталось {x}', { x: fmtLong(S('goal') * 60 - d.sec) }));
+      notify(t('Время послушать книгу 🎧'), t('До цели дня осталось {x}', { x: fmtLong(effectiveGoal() * 60 - d.sec) }));
       persistSoon();
     }
   }, 30000);

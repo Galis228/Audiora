@@ -55,14 +55,14 @@ function applyAppearance() {
   }
   api.setZoom(clamp(S('zoom'), 70, 160) / 100);
   const tabs = S('navTabs');
-  $$('#nav [data-view]').forEach((b) => { if (b.dataset.view !== 'library') b.hidden = !tabs[b.dataset.view]; });
-  if (typeof view !== 'undefined' && view !== 'library' && !tabs[view] && $('#nav')) setView('library');
+  $$('#nav [data-view]').forEach((b) => { if (b.dataset.view !== 'library') b.hidden = tabs[b.dataset.view] === false; });
+  if (typeof view !== 'undefined' && view !== 'library' && tabs[view] === false && $('#nav')) setView('library');
   sendState?.(true);
 }
 
 /* ================= side effects of changes ================= */
 
-const SOUND_KEYS = new Set(['eqPreset', 'eqBands', 'voiceBoost', 'voiceBoostAmount', 'normalize', 'mono', 'balance']);
+const SOUND_KEYS = new Set(['spatial', 'spatialAmount', 'eqPreset', 'eqBands', 'voiceBoost', 'voiceBoostAmount', 'normalize', 'mono', 'balance']);
 const LOOK_KEYS = new Set(['theme', 'accent', 'accentCustom', 'customBg', 'customSurface', 'customText', 'font', 'fontCustom', 'fontSize', 'zoom', 'radius', 'density', 'cardSize', 'coverShape', 'showBadges', 'showCardProgress', 'showAuthor', 'animations', 'navTabs', 'playerBg']);
 const SHELL_KEYS = new Set(['closeToTray', 'pauseOnLock', 'pauseOnCall', 'startMini']);
 const LIB_KEYS = new Set(['sort', 'hideFinished', 'defaultView', 'showHero', 'showBadges', 'showCardProgress', 'showAuthor', 'coverShape', 'finishedAt']);
@@ -82,7 +82,8 @@ function onSettingChanged(k, v) {
   if (SHELL_KEYS.has(k)) api.shellSettings(shellSettings());
   if (SOUND_KEYS.has(k)) FX.apply();
   if (k === 'maxVolume') applyVolume();
-  if (k === 'device') FX.setSink(v);
+  if (k === 'device') { FX.setSink(v); if (Ambient.ctx?.setSinkId) Ambient.ctx.setSinkId(v || '').catch(() => {}); }
+  if (k === 'ambient' || k === 'ambientVolume' || k === 'ambientWithBook') { Ambient.sync(); renderAmbient(); }
   if (['playerTools', 'sideTabs', 'barTime', 'barSpeed'].includes(k)) applyToolVisibility();
   if (k === 'back' || k === 'fwd') renderSkipLabels();
   if (k === 'watch' || k === 'watchFolders') syncWatchers();

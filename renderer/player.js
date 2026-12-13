@@ -147,7 +147,7 @@ function renderSideTabs() {
   const hasText = book && (book.kind === 'text' || book.textPath);
   $$('.side-tabs button').forEach((b) => {
     const k = b.dataset.side;
-    b.hidden = !vis[k] || (k === 'text' && !hasText);
+    b.hidden = vis[k] === false || (k === 'text' && !hasText);
   });
   if ($(`.side-tabs [data-side="${sideTab}"]`)?.hidden) sideTab = $$('.side-tabs button').find((b) => !b.hidden)?.dataset.side || 'chapters';
   $('#playerSide').hidden = $$('.side-tabs button').every((b) => b.hidden);
@@ -201,6 +201,7 @@ function doAct(a, btn) {
   if (a === 'next') nextChapter();
   if (a === 'speed') openPop($('#speedPop'), btn);
   if (a === 'sleep') openPop($('#sleepPop'), btn);
+  if (a === 'ambient') { renderAmbient(); openPop($('#ambientPop'), btn); }
   if (a === 'whatWas') whatWas(btn);
   if (a === 'replay') replayPhrase();
   if (a === 'ab') abClick();
@@ -296,6 +297,25 @@ function openPop(pop, anchor) {
 }
 function closePops() { $$('.popover').forEach((p) => (p.hidden = true)); }
 
+/* ================= background ambience ================= */
+
+const AMBIENT_ICONS = { off: '∅', rain: '🌧', fire: '🔥', train: '🚆', sea: '🌊', forest: '🌲' };
+function renderAmbient() {
+  const cur = S('ambient');
+  $('#ambientOpts').innerHTML = AMBIENTS.map(([k, l]) => `<button data-amb="${k}" class="${k === cur ? 'active' : ''}"><span>${AMBIENT_ICONS[k]}</span>${esc(t(l))}</button>`).join('');
+  const vol = $('#ambientVol');
+  vol.value = S('ambientVolume');
+  setRangeFill(vol);
+  $('#ambientVolRow').hidden = cur === 'off';
+  $('#ambientBtn').classList.toggle('on', cur !== 'off');
+  $('#ambientV').textContent = cur === 'off' ? t('Фон') : t(AMBIENTS.find(([k]) => k === cur)?.[1] || '');
+}
+$('#ambientOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-amb]');
+  if (b) setS('ambient', b.dataset.amb);
+});
+$('#ambientVol').addEventListener('input', (e) => { setRangeFill(e.target); setS('ambientVolume', +e.target.value); });
+
 /* ================= sleep timer ================= */
 
 let sleep = null;           // {until, minutes} | {chapter: true, end}
@@ -347,6 +367,7 @@ async function checkSleep() {
       if (idle < 50) { setSleep(sleep.minutes, true); toast(t('Таймер сна продлён на {x}', { x: fmtLong(sleep.minutes * 60) })); return; }
     }
     sleepFading = true;
+    if (Ambient.src) Ambient.fadeTo(0, fade);
     const fadeStart = Date.now();
     const v0 = volume;
     if (engine === Local) FX.fadeTo(0, fade); else sleepFadeTimer = setInterval(() => {
@@ -381,6 +402,7 @@ function cancelSleepFade() {
   sleepFading = false;
   if (engine === Local) FX.fadeTo(1, 0.3);
   applyVolume();
+  Ambient.sync();
 }
 // any interaction during the fade cancels it and extends the timer
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
@@ -417,6 +439,7 @@ function setBedtime(on) {
   if (on && !sleep && S('bedTimer')) setSleep(S('bedTimer'));
   if (on) { paintCover($('#bedCover'), book); $('#bedTitle').textContent = book?.title || ''; }
   renderSleep();
+  Ambient.sync();
 }
 $('#bedOverlay').addEventListener('click', (e) => {
   if (e.target.closest('[data-bed="exit"]')) setBedtime(false);
@@ -435,26 +458,165 @@ function addBookmarkDialog(quote = '') {
   $('#bmNote').value = '';
   $('#bmQuote').value = quote;
   $('#bmTitle').textContent = quote ? t('Новая цитата') : t('Новая закладка');
+  resetVoice(null);
   openModal('bmDialog');
 }
-function saveBookmark() {
+
+/* ---------- voice notes on bookmarks ---------- */
+const VOICE_MAX = 60;
+const voice = { rec: null, stream: null, chunks: [], blob: null, file: null, started: 0, timer: 0, ctx: null, resume: false, dropOld: false };
+function resetVoice(file) {
+  stopVoice(true);
+  voice.blob = null;
+  voice.file = file || null;
+  voice.dropOld = false;
+  renderVoice();
+}
+function renderVoice() {
+  const has = !!(voice.blob || (voice.file && !voice.dropOld));
+  const on = !!voice.rec;
+  $('#voiceRec').classList.toggle('on', on);
+  $('#voiceBtnText').textContent = on ? t('Остановить') : has ? t('Перезаписать') : t('Записать голосом');
+  $('#voicePlay').hidden = on || !has;
+  $('#voiceDrop').hidden = on || !has;
+  if (!on) $('#voiceTime').textContent = has && voice.blob ? fmt(voice.len || 0) : '';
+}
+async function startVoice() {
+  if (voice.rec) return;
+  try {
+    voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) {
+    toast(t('Нет доступа к микрофону. Разрешите его в параметрах Windows → Конфиденциальность → Микрофон.'));
+    return;
+  }
+  if ($('#bmDialog').hidden) { stopVoice(true); return; }
+  voice.resume = !engine.paused;
+  if (voice.resume) engine.pause();
+  const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+  const rec = new MediaRecorder(voice.stream, { mimeType: mime, audioBitsPerSecond: 48000 });
+  voice.rec = rec;
+  voice.chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) voice.chunks.push(e.data); };
+  voice.done = new Promise((r) => rec.addEventListener('stop', () => setTimeout(r, 0)));
+  rec.onstop = () => {
+    if (!rec.discard && voice.chunks.length) { voice.blob = new Blob(voice.chunks, { type: 'audio/webm' }); voice.len = (performance.now() - voice.started) / 1000; }
+    voice.chunks = [];
+    renderVoice();
+  };
+  // live input level
+  try {
+    voice.ctx = new AudioContext();
+    const an = voice.ctx.createAnalyser();
+    an.fftSize = 512;
+    voice.ctx.createMediaStreamSource(voice.stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    voice.meter = () => {
+      an.getByteTimeDomainData(buf);
+      let peak = 0;
+      for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
+      $('#voiceLevel').style.width = Math.min(100, (peak / 128) * 160) + '%';
+    };
+  } catch { voice.meter = null; }
+  voice.started = performance.now();
+  rec.start(250);
+  voice.timer = setInterval(() => {
+    const s = (performance.now() - voice.started) / 1000;
+    $('#voiceTime').textContent = `${fmt(s)} / ${fmt(VOICE_MAX)}`;
+    voice.meter?.();
+    if (s >= VOICE_MAX) stopVoice();
+  }, 100);
+  renderVoice();
+}
+function stopVoice(discard = false) {
+  clearInterval(voice.timer);
+  if (voice.rec) {
+    voice.rec.discard = discard;
+    if (voice.rec.state !== 'inactive') voice.rec.stop();
+    voice.rec = null;
+  }
+  voice.stream?.getTracks().forEach((tr) => tr.stop());
+  voice.stream = null;
+  voice.ctx?.close().catch(() => {});
+  voice.ctx = null;
+  voice.meter = null;
+  $('#voiceLevel').style.width = '0';
+  if (voice.resume) { voice.resume = false; if (book) engine.play(); }
+  renderVoice();
+}
+// Esc or any other way of closing the dialog must not leave the mic on
+new MutationObserver(() => { if ($('#bmDialog').hidden && voice.rec) stopVoice(true); }).observe($('#bmDialog'), { attributes: true, attributeFilter: ['hidden'] });
+// drop recordings that no bookmark references any more (removed books, edited bookmarks)
+setTimeout(() => lib.books.length && api.voiceGc(lib.books.flatMap((b) => (b.bookmarks || []).map((x) => x.voice).filter(Boolean))).catch(() => {}), 8000);
+$('#voiceBtn').addEventListener('click', () => (voice.rec ? stopVoice() : startVoice()));
+$('#voiceDrop').addEventListener('click', () => { voice.blob = null; if (voice.file) voice.dropOld = true; renderVoice(); });
+$('#voicePlay').addEventListener('click', () => {
+  if (voice.blob) playVoiceUrl(URL.createObjectURL(voice.blob), true);
+  else if (voice.file) playVoiceUrl(`media://local/${encodeURIComponent(voice.file)}`);
+});
+let voicePlayer = null;
+function playVoiceUrl(url, revoke) {
+  stopVoicePlayback();
+  const a = new Audio(url);
+  voicePlayer = a;
+  a.dataset.url = url;
+  if (S('device') && a.setSinkId) a.setSinkId(S('device')).catch(() => {});
+  const wasPlaying = book && !engine.paused;
+  if (wasPlaying) engine.pause();
+  const done = () => {
+    if (revoke) URL.revokeObjectURL(url);
+    if (voicePlayer === a) { voicePlayer = null; $$('.bm-voice.playing').forEach((x) => x.classList.remove('playing')); if (wasPlaying && book) engine.play(); }
+  };
+  a.onended = done;
+  a.onerror = () => { done(); toast(t('Запись не найдена')); };
+  a.play().catch(done);
+  return a;
+}
+function stopVoicePlayback() {
+  if (!voicePlayer) return;
+  const a = voicePlayer;
+  voicePlayer = null;
+  a.pause();
+  a.onended?.();
+  $$('.bm-voice.playing').forEach((x) => x.classList.remove('playing'));
+}
+async function commitVoice(bm) {
+  if (voice.rec) { const p = voice.done; stopVoice(); await p; }
+  if (voice.blob) {
+    try {
+      const file = await api.voiceSave(await voice.blob.arrayBuffer());
+      if (bm.voice) api.voiceDelete(bm.voice);
+      bm.voice = file;
+    } catch (e) { toast(t('Не удалось сохранить запись: {x}', { x: e.message })); }
+  } else if (voice.dropOld && bm.voice) {
+    api.voiceDelete(bm.voice);
+    delete bm.voice;
+  }
+  voice.blob = null;
+  voice.dropOld = false;
+}
+async function saveBookmark() {
   const d = $('#bmDialog');
   const note = $('#bmNote').value.trim();
   const quote = $('#bmQuote').value.trim();
+  const b = book;
+  if (!b) return;
+  let bm;
   if (d.dataset.edit !== '') {
-    const bm = book.bookmarks[+d.dataset.edit];
+    bm = b.bookmarks[+d.dataset.edit];
     if (bm) { bm.note = note; bm.quote = quote; }
   } else {
-    book.bookmarks.push({ t: +d.dataset.t, note, quote, created: Date.now() });
-    book.bookmarks.sort((a, b) => a.t - b.t);
-    toast(quote ? t('Цитата сохранена') : t('Закладка добавлена'));
+    bm = { t: +d.dataset.t, note, quote, created: Date.now() };
+    b.bookmarks.push(bm);
+    b.bookmarks.sort((x, y) => x.t - y.t);
   }
+  if (bm) await commitVoice(bm);
   closeModal('bmDialog');
+  if (d.dataset.edit === '') toast(bm?.voice ? t('Голосовая закладка сохранена') : quote ? t('Цитата сохранена') : t('Закладка добавлена'));
   persist();
-  renderBookmarks();
+  if (book === b) renderBookmarks();
 }
 $('#bmSave').addEventListener('click', saveBookmark);
-$('#bmCancel').addEventListener('click', () => closeModal('bmDialog'));
+$('#bmCancel').addEventListener('click', () => { stopVoice(true); voice.blob = null; closeModal('bmDialog'); });
 $('#bmNote').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveBookmark(); });
 
 function renderBookmarks() {
@@ -469,13 +631,21 @@ function renderBookmarks() {
   const long = book.duration >= 3600;
   ul.innerHTML = book.bookmarks.map((b, i) => `<li data-i="${i}" class="${b.auto ? 'auto' : ''}">
       <div class="bm"><div class="bmt">${fmt(b.t, long)} · ${esc(chapters[chapterIndexAt(b.t)]?.title || '')}</div>
-      ${b.quote ? `<blockquote>${esc(b.quote)}</blockquote>` : ''}${b.note ? `<div class="bmn">${esc(b.note)}</div>` : ''}</div>
+      ${b.quote ? `<blockquote>${esc(b.quote)}</blockquote>` : ''}${b.note ? `<div class="bmn">${esc(b.note)}</div>` : ''}
+      ${b.voice ? `<button class="bm-voice" data-voice="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${esc(t('Голосовая заметка'))}</button>` : ''}</div>
       <button class="del" data-edit="${i}" title="${esc(t('Изменить'))}"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       <button class="del" data-del="${i}" title="${esc(t('Удалить'))}">${ICON.x}</button></li>`).join('');
 }
 $('#bookmarkList').addEventListener('click', (e) => {
+  const vb = e.target.closest('[data-voice]');
+  if (vb) {
+    const bm = book.bookmarks[+vb.dataset.voice];
+    if (vb.classList.contains('playing')) { stopVoicePlayback(); return; }
+    if (bm?.voice) { playVoiceUrl(`media://local/${encodeURIComponent(bm.voice)}`); vb.classList.add('playing'); }
+    return;
+  }
   const del = e.target.closest('[data-del]');
-  if (del) { book.bookmarks.splice(+del.dataset.del, 1); persist(); renderBookmarks(); return; }
+  if (del) { const [gone] = book.bookmarks.splice(+del.dataset.del, 1); if (gone?.voice) api.voiceDelete(gone.voice); persist(); renderBookmarks(); return; }
   const ed = e.target.closest('[data-edit]');
   if (ed) {
     const bm = book.bookmarks[+ed.dataset.edit];
@@ -484,6 +654,7 @@ $('#bookmarkList').addEventListener('click', (e) => {
     $('#bmNote').value = bm.note || '';
     $('#bmQuote').value = bm.quote || '';
     $('#bmTitle').textContent = t('Закладка');
+    resetVoice(bm.voice);
     openModal('bmDialog');
     return;
   }
@@ -702,13 +873,13 @@ const KEY_HANDLERS = {
   whatWas: () => skip(-S('whatWasSec')),
   speedDown: () => applyRate(userRate() - S('speedStep')), speedUp: () => applyRate(userRate() + S('speedStep')), speedReset: () => applyRate(1),
   volDown: () => setVolume(volume - S('volumeStep') / 100), volUp: () => setVolume(volume + S('volumeStep') / 100), mute: toggleMute,
-  bookmark: () => addBookmarkDialog(), ab: abClick, sleep: () => setSleep(sleep ? 0 : S('sleepDefault')), bedtime: () => setBedtime(!bedtime),
+  bookmark: () => addBookmarkDialog(), voiceBookmark: () => { addBookmarkDialog(); startVoice(); }, ab: abClick, sleep: () => setSleep(sleep ? 0 : S('sleepDefault')), bedtime: () => setBedtime(!bedtime),
   player: () => ($('#player').hidden ? showPlayer() : hidePlayer()), fullscreen: () => api.setFullScreen(), mini: () => api.toggleMini(),
   palette: () => openPalette(), search: () => { hidePlayer(); setView('library'); $('#search').focus(); }, random: randomBook,
   zoomIn: () => setS('zoom', clamp(S('zoom') + 10, 70, 160)), zoomOut: () => setS('zoom', clamp(S('zoom') - 10, 70, 160)), zoomReset: () => setS('zoom', 100),
   settings: () => openSettings(),
 };
-const PLAYBACK_KEYS = new Set(['toggle', 'back', 'fwd', 'prevChapter', 'nextChapter', 'prevPhrase', 'nextPhrase', 'replayPhrase', 'whatWas', 'speedDown', 'speedUp', 'speedReset', 'volDown', 'volUp', 'mute', 'bookmark', 'ab', 'sleep', 'bedtime']);
+const PLAYBACK_KEYS = new Set(['toggle', 'back', 'fwd', 'prevChapter', 'nextChapter', 'prevPhrase', 'nextPhrase', 'replayPhrase', 'whatWas', 'speedDown', 'speedUp', 'speedReset', 'volDown', 'volUp', 'mute', 'bookmark', 'voiceBookmark', 'ab', 'sleep', 'bedtime']);
 
 document.addEventListener('keydown', (e) => {
   if (capturingKey) return;
@@ -1173,13 +1344,14 @@ function forecastFinish(b) {
 
 function initPlayerUI() {
   renderSleep();
+  renderAmbient();
   renderAb();
   renderQueue();
   applyToolVisibility();
 }
 function applyToolVisibility() {
   const vis = S('playerTools');
-  $$('.tools [data-tool]').forEach((el) => (el.hidden = !vis[el.dataset.tool]));
+  $$('.tools [data-tool]').forEach((el) => (el.hidden = vis[el.dataset.tool] === false));
   $('#barSpeed').hidden = !S('barSpeed');
   $('#barTime').hidden = !S('barTime');
   renderSideTabs();

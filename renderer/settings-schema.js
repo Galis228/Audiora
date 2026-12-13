@@ -31,6 +31,7 @@ const KEY_ACTIONS = [
   ['volUp', 'Громче', 'ArrowUp'],
   ['mute', 'Без звука', 'M'],
   ['bookmark', 'Закладка', 'B'],
+  ['voiceBookmark', 'Голосовая закладка', 'Ctrl+B'],
   ['ab', 'Повтор A–B', 'A'],
   ['sleep', 'Таймер сна', 'T'],
   ['bedtime', 'Режим «Перед сном»', 'N'],
@@ -47,7 +48,7 @@ const KEY_ACTIONS = [
 ];
 
 const PLAYER_TOOLS = [
-  ['speed', 'Скорость'], ['sleep', 'Таймер сна'], ['bookmark', 'Закладка'], ['whatWas', '«Что там было?»'],
+  ['speed', 'Скорость'], ['sleep', 'Таймер сна'], ['ambient', 'Фоновая атмосфера'], ['bookmark', 'Закладка'], ['whatWas', '«Что там было?»'],
   ['replay', 'Переслушать фразу'], ['ab', 'Повтор A–B'], ['bedtime', 'Перед сном'], ['fullscreen', 'Полный экран'], ['volume', 'Громкость'],
 ];
 const SIDE_TABS = [['chapters', 'Главы'], ['bookmarks', 'Закладки'], ['text', 'Текст'], ['queue', 'Очередь'], ['about', 'О книге']];
@@ -139,6 +140,11 @@ const SETTINGS = [
     { key: 'silenceMin', type: 'range', label: 'Минимальная длина паузы', def: 0.35, min: 0.15, max: 1.5, step: 0.05, unit: 'сек', when: 'skipSilence' },
     { key: 'fadeIn', type: 'bool', label: 'Плавное начало', def: true },
     { key: 'fadeInSec', type: 'range', label: 'Длительность нарастания', def: 1.5, min: 0.3, max: 5, step: 0.1, unit: 'сек', when: 'fadeIn' },
+    { key: 'ambient', type: 'select', label: 'Фоновая атмосфера', desc: 'Тихий звук под голос чтеца. Создаётся прямо в приложении, ничего не скачивается.', def: 'off', options: [['off', 'Без фона'], ['rain', 'Дождь'], ['fire', 'Камин'], ['train', 'Поезд'], ['sea', 'Море'], ['forest', 'Лес']] },
+    { key: 'ambientVolume', type: 'range', label: 'Громкость фона', def: 30, min: 5, max: 100, step: 5, unit: '%', when: (s) => s.ambient !== 'off' },
+    { key: 'ambientWithBook', type: 'bool', label: 'Фон только во время воспроизведения', desc: 'Выключите, чтобы фон звучал всегда, пока открыта Audiora.', def: true, when: (s) => s.ambient !== 'off' },
+    { key: 'spatial', type: 'select', label: '«Голос в комнате» (для наушников)', desc: 'Голос звучит перед вами, а не «внутри головы». Меньше устают уши на долгих книгах.', def: 'off', options: [['off', 'Выключено'], ['front', 'Голос перед вами'], ['room', 'Небольшая комната'], ['hall', 'Просторный зал']] },
+    { key: 'spatialAmount', type: 'range', label: 'Сила эффекта', def: 60, min: 10, max: 100, step: 5, unit: '%', when: (s) => s.spatial !== 'off' },
     { key: 'mono', type: 'bool', label: 'Моно (удобно с одним наушником)', def: false },
     { key: 'balance', type: 'range', label: 'Баланс левый — правый', def: 0, min: -100, max: 100, step: 5, unit: '' },
     { key: 'maxVolume', type: 'range', label: 'Предел громкости', def: 100, min: 100, max: 200, step: 10, unit: '%', desc: 'Больше 100% — дополнительное усиление для очень тихих записей.' },

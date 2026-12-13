@@ -72,6 +72,42 @@ async function toM4b({ tracks, chapters, title, author, narrator, year, cover, o
   }
 }
 
-function cancel() { if (running) running.kill(); }
+function cancel() { if (running) running.kill(); if (detecting) detecting.kill(); }
 
-module.exports = { toM4b, cancel };
+/* ---------- silences (for splitting one-file books into chapters) ---------- */
+
+let detecting = null;
+function detectSilences(file, duration, onProgress) {
+  if (detecting) detecting.kill();
+  return new Promise((resolve, reject) => {
+    const args = ['-hide_banner', '-nostats', '-progress', 'pipe:1', '-i', file, '-vn', '-ac', '1', '-ar', '8000',
+      '-af', 'silencedetect=noise=-38dB:d=0.9', '-f', 'null', '-'];
+    const p = spawn(ffmpegPath(), args, { windowsHide: true });
+    detecting = p;
+    const out = [];
+    let start = null;
+    let buf = '';
+    p.stderr.on('data', (d) => {
+      buf += d.toString();
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop();
+      for (const l of lines) {
+        let m = /silence_start: (-?\d+(?:\.\d+)?)/.exec(l);
+        if (m) start = Math.max(0, +m[1]);
+        m = /silence_end: (\d+(?:\.\d+)?)/.exec(l);
+        if (m && start !== null) { out.push({ start, end: +m[1] }); start = null; }
+      }
+    });
+    p.stdout.on('data', (d) => {
+      const m = /out_time_us=(\d+)/.exec(d.toString());
+      if (m && duration) onProgress(Math.min(0.999, +m[1] / 1e6 / duration));
+    });
+    p.on('error', reject);
+    p.on('close', (code) => {
+      if (detecting === p) detecting = null;
+      if (code === 0) resolve(out); else reject(new Error(code === null ? 'cancelled' : `ffmpeg ${code}`));
+    });
+  });
+}
+
+module.exports = { toM4b, cancel, detectSilences };

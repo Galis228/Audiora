@@ -23,6 +23,7 @@ const FX = {
   ctx: null,
   nodes: null,
   agcDb: 0,
+  roomKind: null,
   init(audioEl) {
     if (this.ctx) return;
     const ctx = new AudioContext({ latencyHint: 'playback' });
@@ -48,11 +49,29 @@ const FX = {
     let n = src;
     for (const b of eq) { n.connect(b); n = b; }
     n.connect(comp); comp.connect(makeup); makeup.connect(agc); agc.connect(mono); mono.connect(pan);
-    pan.connect(fade); fade.connect(master); master.connect(anOut); anOut.connect(ctx.destination);
+    fade.connect(master); master.connect(anOut); anOut.connect(ctx.destination);
     src.connect(anIn);
     makeup.connect(anAgc);
+    // "voice in the room": headphone crossfeed (each ear hears a delayed, darker copy of the other) + optional small room
+    const dry = ctx.createGain();
+    const split = ctx.createChannelSplitter(2);
+    const merge = ctx.createChannelMerger(2);
+    const xfOut = ctx.createGain();
+    const cross = [0, 1].map((ch) => {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 750;
+      const dl = ctx.createDelay(0.01); dl.delayTime.value = 0.00028;
+      const g = ctx.createGain(); g.gain.value = 0;
+      split.connect(merge, ch, ch);                 // direct
+      split.connect(lp, ch); lp.connect(dl); dl.connect(g); g.connect(merge, 0, 1 - ch); // crossed
+      return g;
+    });
+    const room = ctx.createConvolver();
+    const roomGain = ctx.createGain();
+    pan.connect(dry); dry.connect(fade);
+    pan.connect(split); merge.connect(xfOut); xfOut.connect(fade);
+    pan.connect(room); room.connect(roomGain); roomGain.connect(fade);
     this.ctx = ctx;
-    this.nodes = { src, eq, comp, makeup, agc, mono, pan, fade, master, anIn, anAgc, anOut };
+    this.nodes = { src, eq, comp, makeup, agc, mono, pan, fade, master, anIn, anAgc, anOut, dry, xfOut, cross, room, roomGain };
     this.buf = new Float32Array(2048);
     this.apply();
     this.setSink(S('device'));
@@ -79,6 +98,34 @@ const FX = {
     mono.channelCountMode = S('mono') ? 'explicit' : 'max';
     mono.channelInterpretation = 'speakers';
     pan.pan.value = clamp(S('balance') / 100, -1, 1);
+    this.applySpatial();
+  },
+  applySpatial() {
+    const { dry, xfOut, cross, room, roomGain } = this.nodes;
+    const mode = S('spatial');
+    const amt = clamp(S('spatialAmount') / 100, 0, 1);
+    const on = mode !== 'off';
+    dry.gain.value = on ? 0 : 1;
+    xfOut.gain.value = on ? 1 / (1 + 0.45 * amt) : 0; // keep loudness roughly equal
+    cross.forEach((g) => (g.gain.value = on ? 0.45 * amt : 0));
+    const want = mode === 'room' ? 'room' : mode === 'hall' ? 'hall' : '';
+    if (want !== this.roomKind) {
+      this.roomKind = want;
+      room.buffer = want ? this.impulse(want === 'hall' ? 1.6 : 0.45, want === 'hall' ? 2.6 : 3.4) : null;
+    }
+    roomGain.gain.value = want ? (want === 'hall' ? 0.22 : 0.16) * (0.5 + amt) : 0;
+  },
+  // synthetic stereo impulse response: decaying noise with early reflections
+  impulse(seconds, decay) {
+    const rate = this.ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const buf = this.ctx.createBuffer(2, len, rate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      for (const ms of [7, 13, 19, 29]) { const k = Math.floor((ms + c * 2.3) * rate / 1000); if (k < len) d[k] += 0.5; }
+    }
+    return buf;
   },
   rms(an) {
     const buf = this.buf.length >= an.fftSize ? this.buf.subarray(0, an.fftSize) : (this.buf = new Float32Array(an.fftSize));

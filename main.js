@@ -199,6 +199,23 @@ if (!app.requestSingleInstanceLock()) {
       if (st.size > 20 * 1024 * 1024) throw new Error('File is too large');
       return fsp.readFile(r.filePaths[0], 'utf8');
     });
+    /* voice bookmarks live in userData/voice; the renderer can only touch files there */
+    const voiceDir = path.join(app.getPath('userData'), 'voice');
+    const inVoiceDir = (f) => typeof f === 'string' && path.dirname(path.resolve(f)) === voiceDir && /^[\w-]+\.webm$/.test(path.basename(f));
+    ipcMain.handle('voice:save', async (_e, buf) => {
+      if (!(buf instanceof ArrayBuffer || ArrayBuffer.isView(buf)) || buf.byteLength > 8 * 1024 * 1024) throw new Error('Bad recording');
+      await fsp.mkdir(voiceDir, { recursive: true });
+      const file = path.join(voiceDir, `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.webm`);
+      await fsp.writeFile(file, Buffer.from(buf));
+      return file;
+    });
+    ipcMain.handle('voice:delete', async (_e, file) => { if (inVoiceDir(file)) await fsp.rm(file, { force: true }); });
+    ipcMain.handle('voice:gc', async (_e, keep) => {
+      // remove recordings no bookmark points to any more
+      const set = new Set((Array.isArray(keep) ? keep : []).map((f) => path.resolve(String(f))));
+      const names = await fsp.readdir(voiceDir).catch(() => []);
+      for (const n of names) { const f = path.join(voiceDir, n); if (inVoiceDir(f) && !set.has(f)) await fsp.rm(f, { force: true }); }
+    });
     ipcMain.handle('save-image', async (_e, { title, defaultName, rect }) => {
       const img = await win.webContents.capturePage(rect);
       const r = await dialog.showSaveDialog(win, { title, defaultPath: path.join(app.getPath('pictures'), defaultName), filters: [{ name: 'PNG', extensions: ['png'] }] });

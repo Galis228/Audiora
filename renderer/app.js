@@ -72,6 +72,7 @@ function libraryBooks() {
   if (kind) list = list.filter((b) => (b.kind || 'audio') === kind);
   if (shelfFilter?.type === 'tag') list = list.filter((b) => (b.tags || []).includes(shelfFilter.name));
   if (shelfFilter?.type === 'series') list = list.filter((b) => b.series === shelfFilter.name);
+  if (shelfFilter?.type === 'mood') { const ids = new Set(moodBooks(shelfFilter.name).map((b) => b.id)); list = list.filter((b) => ids.has(b.id)); }
   if (shelfFilter?.type === 'author') list = list.filter((b) => (b.author || '') === shelfFilter.name);
   const coll = new Intl.Collator(LOCALE, { numeric: true });
   const by = S('sort');
@@ -111,7 +112,7 @@ function renderLibrary() {
   // active shelf / series filter chip
   const chip = $('#shelfChip');
   chip.hidden = !shelfFilter;
-  if (shelfFilter) chip.innerHTML = `${esc(shelfFilter.type === 'series' ? t('Серия') : shelfFilter.type === 'author' ? t('Автор') : t('Полка'))}: <b>${esc(shelfFilter.name)}</b> <button title="${esc(t('Сбросить'))}">${ICON.x}</button>`;
+  if (shelfFilter) chip.innerHTML = `${esc(shelfFilter.type === 'series' ? t('Серия') : shelfFilter.type === 'author' ? t('Автор') : shelfFilter.type === 'mood' ? t('Подборка') : t('Полка'))}: <b>${esc(shelfFilter.type === 'mood' ? t(MOODS.find((m) => m[0] === shelfFilter.name)?.[2] || '') : shelfFilter.name)}</b> <button title="${esc(t('Сбросить'))}">${ICON.x}</button>`;
 
   renderHero();
 
@@ -217,6 +218,8 @@ function showCtx(e, b) {
     <hr>
     <button data-a="edit">${esc(t('Изменить…'))}</button>
     ${b.kind === 'podcast' || b.kind === 'yt' ? `<button data-a="refresh">${esc(t('Проверить новые выпуски'))}</button>` : `<button data-a="rescan">${esc(t('Обновить из файлов'))}</button>`}
+    ${!b.finished && b.duration ? `<button data-a="plan">${esc(b.deadline ? t('Срок: {d}…', { d: dateStr(new Date(b.deadline + 'T12:00')) }) : t('Дослушать к сроку…'))}</button>` : ''}
+    ${(b.kind || 'audio') === 'audio' && b.tracks.length === 1 && !(b.tracks[0].chapters?.length > 1 && !b.edited?.chapters) ? `<button data-a="pauses">${esc(t('Найти главы по паузам…'))}</button>` : ''}
     ${audioFiles ? `<button data-a="m4b">${esc(t('Склеить в M4B…'))}</button>` : ''}
     ${b.kind !== 'podcast' && b.kind !== 'yt' ? `<button data-a="reveal">${esc(t('Показать в проводнике'))}</button>` : ''}
     ${b.bookmarks?.length ? `<button data-a="export">${esc(t('Экспорт закладок…'))}</button>` : ''}
@@ -237,6 +240,8 @@ function showCtx(e, b) {
     if (a === 'rescan') rescan(b);
     if (a === 'refresh') refreshFeed(b, true);
     if (a === 'm4b') convertToM4b(b);
+    if (a === 'pauses') chaptersByPauses(b);
+    if (a === 'plan') openPlan(b);
     if (a === 'reveal') api.reveal(b.tracks[0]?.path || b.path);
     if (a === 'export') exportBookmarks(b);
     if (a === 'remove') removeBook(b);
@@ -351,7 +356,9 @@ function mergeBook(old, nb) {
   // user edits win over file tags
   for (const k of ['title', 'author', 'narrator', 'description', 'cover', 'year', 'textPath']) if (old.edited?.[k]) keep[k] = old[k];
   keep.edited = old.edited;
+  const pauseChapters = old.edited?.chapters && old.tracks.length === 1 ? old.tracks[0].chapters : null;
   Object.assign(old, nb, keep);
+  if (pauseChapters && old.tracks.length === 1 && !(old.tracks[0].chapters?.length > 1)) old.tracks[0].chapters = pauseChapters;
   const idx = old.tracks.findIndex((tr) => tr.path === curPath);
   if (idx >= 0) old.position.track = idx; else if (old.position.track >= old.tracks.length) old.position = { track: 0, time: 0 };
   delete old.missing;
@@ -706,7 +713,7 @@ function toggleMute() { muted = !muted; applyVolume(); }
 /* ================= views ================= */
 
 function setView(v) {
-  if (v !== 'library' && !S('navTabs')[v] && v !== 'settings') v = 'library';
+  if (v !== 'library' && S('navTabs')[v] === false) v = 'library';
   view = v;
   $$('.view').forEach((el) => (el.hidden = el.dataset.view !== v));
   $$('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === v));

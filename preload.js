@@ -30,6 +30,9 @@ contextBridge.exposeInMainWorld('api', {
   defaultLibraryDir: () => ipcRenderer.invoke('app:default-library-dir'),
   version: () => ipcRenderer.invoke('app:version'),
   reload: () => ipcRenderer.invoke('app:reload'),
+  voiceSave: (buf) => ipcRenderer.invoke('voice:save', buf),
+  voiceDelete: (file) => ipcRenderer.invoke('voice:delete', file),
+  voiceGc: (keep) => ipcRenderer.invoke('voice:gc', keep),
   setZoom: (f) => webFrame.setZoomFactor(f),
   getZoom: () => webFrame.getZoomFactor(),
   systemIdle: () => ipcRenderer.invoke('system:idle'),
@@ -73,6 +76,8 @@ contextBridge.exposeInMainWorld('api', {
   convert: (job) => ipcRenderer.invoke('convert:m4b', job),
   convertCancel: () => ipcRenderer.invoke('convert:cancel'),
   onConvertProgress: on('convert:progress'),
+  detectSilences: (file, duration) => ipcRenderer.invoke('silences:detect', file, duration),
+  onSilencesProgress: on('silences:progress'),
 
   update: {
     check: () => ipcRenderer.invoke('update:check'),

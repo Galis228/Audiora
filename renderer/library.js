@@ -129,6 +129,21 @@ async function autoCover(b) {
 
 /* ================= shelves & series ================= */
 
+/* mood shelves: collections that fill themselves */
+const leftHours = (b) => Math.max(0, (b.duration || 0) - bookPos(b)) / (rateFor(b) || 1) / 3600;
+const MOODS = [
+  ['evening', '🌙', 'На один вечер', 'Осталось меньше трёх часов', (b) => !b.finished && b.duration && leftHours(b) <= 3],
+  ['almost', '🏁', 'Почти дослушано', 'Пройдено больше 80%', (b) => !b.finished && bookProgress(b) >= 0.8],
+  ['weekend', '☕', 'На выходные', 'От трёх до десяти часов', (b) => !b.finished && b.duration && leftHours(b) > 3 && leftHours(b) <= 10],
+  ['journey', '🚆', 'Для долгой дороги', 'Больше пятнадцати часов', (b) => !b.finished && b.duration >= 15 * 3600],
+  ['abandoned', '🕸', 'Начато и забыто', 'Не открывали больше месяца', (b) => !b.finished && b.lastPlayed && Date.now() - b.lastPlayed > 30 * 864e5 && bookProgress(b) > 0.02],
+  ['fresh', '✨', 'Новые в библиотеке', 'Добавлены за две недели и ещё не начаты', (b) => !b.lastPlayed && b.addedAt && Date.now() - b.addedAt < 14 * 864e5],
+  ['classic', '📜', 'Классика', 'Шевченко, Франко, Толстой, Чехов и другие', (b) => CLASSIC_RE.test(b.author || '')],
+  ['voice', '🗣', 'Читает компьютер', 'Тексты, которые озвучивает голос системы', (b) => b.kind === 'text'],
+  ['loved', '❤', 'Переслушиваю', 'Дослушаны и открыты снова', (b) => b.finished && b.lastPlayed && b.finishedAt && b.lastPlayed - b.finishedAt > 864e5],
+];
+const moodBooks = (id) => { const m = MOODS.find((x) => x[0] === id); return m ? lib.books.filter(m[4]) : []; };
+
 function renderShelves() {
   const box = $('#shelvesGrid');
   const series = new Map();
@@ -149,17 +164,20 @@ function renderShelves() {
         <div class="t">${esc(name)}</div><div class="a">${esc(pl(list.length, 'book'))}${done ? ' · ' + esc(t('прослушано {n}', { n: done })) : ''}</div></button>`;
     }).join('')}</div>`;
   };
-  box.innerHTML = section(t('Серии'), series, 'series', t('Укажите серию в окне «Изменить книгу», и книги соберутся здесь по порядку.'))
+  const moods = MOODS.map((m) => [m, moodBooks(m[0])]).filter(([, l]) => l.length);
+  box.innerHTML = (moods.length ? `<h3 class="section-title">${esc(t('Подборки по настроению'))}</h3><div class="moods">${moods.map(([[id, icon, title, hint], l]) =>
+    `<button class="mood" data-type="mood" data-name="${id}"><span class="mi">${icon}</span><b>${esc(t(title))}</b><small>${esc(t(hint))}</small><span class="mc">${l.length}</span></button>`).join('')}</div>` : '')
+    + section(t('Серии'), series, 'series', t('Укажите серию в окне «Изменить книгу», и книги соберутся здесь по порядку.'))
     + section(t('Полки'), tags, 'tag', t('Добавьте книгам полки (теги), например «Фантастика» или «Для поездок».'))
     + section(t('Авторы'), authors, 'author', '');
-  $$('#shelvesGrid .shelf').forEach((el) => {
+  $$('#shelvesGrid .card.shelf').forEach((el) => {
     const map = el.dataset.type === 'series' ? series : el.dataset.type === 'tag' ? tags : authors;
     const list = map.get(el.dataset.name).slice().sort((a, b) => (a.seriesIndex || 0) - (b.seriesIndex || 0));
     paintCollage(el.querySelector('.cover-collage'), list);
   });
 }
 $('#shelvesGrid').addEventListener('click', (e) => {
-  const el = e.target.closest('.shelf');
+  const el = e.target.closest('.shelf, .mood');
   if (!el) return;
   shelfFilter = { type: el.dataset.type, name: el.dataset.name };
   filter = 'all';
@@ -460,3 +478,70 @@ async function convertToM4b(b) {
   }
 }
 $('#convCancel').addEventListener('click', () => api.convertCancel());
+
+/* ================= chapters by pauses (single-file books) ================= */
+
+function splitByPauses(sil, dur, minPause, minChapter) {
+  const cuts = [0];
+  for (const s of sil) {
+    if (s.end - s.start < minPause) continue;
+    const c = Math.max(0, s.end - Math.min(0.4, (s.end - s.start) / 2));
+    if (c - cuts.at(-1) >= minChapter && dur - c >= minChapter / 2) cuts.push(c);
+  }
+  return cuts;
+}
+
+let pauseJob = 0;
+async function chaptersByPauses(b) {
+  const tr = b.tracks[0];
+  if (!tr?.path) return;
+  const job = ++pauseJob;
+  const dur = tr.duration || b.duration || 0;
+  $('#pauseTitle').textContent = b.title;
+  $('#pauseScan').hidden = false;
+  $('#pauseSetup').hidden = true;
+  $('#pauseApply').disabled = true;
+  $('#pauseFill').style.width = '0%';
+  $('#pausePct').textContent = '0%';
+  $('#pauseDialog').dataset.sticky = '1';
+  openModal('pauseDialog');
+  const unsub = api.onSilencesProgress((p) => {
+    if (job !== pauseJob) return;
+    $('#pauseFill').style.width = p * 100 + '%';
+    $('#pausePct').textContent = Math.round(p * 100) + '%';
+  });
+  let sil;
+  try { sil = await api.detectSilences(tr.path, dur); } finally { unsub(); }
+  if (job !== pauseJob) return;
+  if (!sil || sil.error) {
+    closeModal('pauseDialog');
+    if (sil?.error && sil.error !== 'cancelled') toast(t('Не удалось найти паузы: {x}', { x: sil.error }));
+    return;
+  }
+  const pmin = $('#pauseMin'), pch = $('#pauseChap');
+  /* pick defaults that give a sane chapter length (~10–40 min) */
+  pch.value = Math.min(40, Math.max(3, Math.round(dur / 60 / 30)));
+  let cuts = [];
+  const render = () => {
+    $('#pauseMinV').textContent = t('{x} с', { x: (+pmin.value).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) });
+    $('#pauseChapV').textContent = t('{x} мин', { x: pch.value });
+    cuts = splitByPauses(sil, dur, +pmin.value, +pch.value * 60);
+    $('#pauseSum').innerHTML = `<b>${cuts.length}</b> ${esc(plural(cuts.length, PLURALS.chapter[LANG]))} · ${esc(t('пауз найдено: {n}', { n: sil.length }))}`;
+    const long = dur >= 3600;
+    $('#pauseList').innerHTML = cuts.slice(0, 300).map((c, i) => `<li><span>${fmt(c, long)}</span>${fmt((cuts[i + 1] ?? dur) - c, long)}</li>`).join('');
+    $('#pauseApply').disabled = cuts.length < 2;
+  };
+  pmin.oninput = pch.oninput = render;
+  render();
+  $('#pauseScan').hidden = true;
+  $('#pauseSetup').hidden = false;
+  $('#pauseApply').onclick = () => {
+    tr.chapters = cuts.map((start, i) => ({ title: t('Глава {n}', { n: i + 1 }), start }));
+    b.edited = { ...(b.edited || {}), chapters: true };
+    persist();
+    if (book === b) { offsets = computeOffsets(b); chapters = buildChapters(b); lastChapterIdx = -1; renderChapters(); updateUI(true); }
+    closeModal('pauseDialog');
+    toast(t('Глав создано: {n}', { n: cuts.length }));
+  };
+}
+$('#pauseCancel').addEventListener('click', () => { pauseJob++; api.convertCancel(); closeModal('pauseDialog'); });
