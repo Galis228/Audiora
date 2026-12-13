@@ -1,0 +1,70 @@
+{
+  "name": "slushai",
+  "version": "1.0.0",
+  "description": "Плеер аудиокниг для Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "author": "Galis228",
+  "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "music-metadata": "^13.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Slushai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Galis228/Slushai.git"
+  },
+  "build": {
+    "appId": "io.github.galis228.slushai",
+    "productName": "Slushai",
+    "executableName": "Slushai",
+    "artifactName": "Slushai-Setup-${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Слушай",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Galis228",
+        "repo": "Slushai",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
