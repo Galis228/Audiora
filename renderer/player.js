@@ -10,7 +10,29 @@ function showPlayer() {
   lastChapterIdx = -1;
   updateUI();
   startVisualizer();
+  fitPlayer();
 }
+
+/* Everything in the player should fit the window without scrolling: when it
+   does not, shrink the cover (the only element that can give up space). */
+function fitPlayer() {
+  const main = $('.player-main');
+  if (!main || $('#player').hidden) return;
+  main.style.removeProperty('--cover-w');
+  const stage = $('.cover-stage');
+  let w = stage.getBoundingClientRect().width;
+  for (let i = 0; i < 4; i++) {
+    const over = main.scrollHeight - main.clientHeight;
+    if (over <= 0 || w <= 96) break;
+    const h = $('#pCover').getBoundingClientRect().height || w;
+    w = Math.max(96, w - (over + 2) * (w / h));
+    main.style.setProperty('--cover-w', w + 'px');
+  }
+}
+new ResizeObserver(() => fitPlayer()).observe($('#player'));
+// mouse drags on sliders should not leave the keyboard focus ring behind
+document.addEventListener('pointerdown', (e) => { if (e.target.matches?.('input[type="range"]')) e.target.classList.add('by-pointer'); }, true);
+document.addEventListener('keydown', (e) => { if (e.target.matches?.('input[type="range"]')) e.target.classList.remove('by-pointer'); }, true);
 function hidePlayer() {
   $('#player').hidden = true;
   document.body.classList.remove('player-open');

@@ -288,6 +288,7 @@ const YT = {
   at: 0,
   id: null,
   loadedFor: null,
+  autoVideoFor: null,
   load(track, time, autoplay) {
     this.id = track.yt;
     this.loadedFor = null;
@@ -295,7 +296,11 @@ const YT = {
     this.at = performance.now();
     api.yt.cmd('lowData', S('ytLowData'));
     api.yt.cmd('load', { id: track.yt, start: time || 0, autoplay: !!autoplay, rate: this.rate, volume: this.volume });
-    if (S('ytVideo')) api.yt.cmd('video', true);
+    // show the video window once per book: later loads (next part, a seek into
+    // another video) must not reopen a window the listener has closed
+    const bookId = typeof book !== 'undefined' && book ? book.id : null;
+    if (S('ytVideo') && this.autoVideoFor !== bookId) api.yt.cmd('video', true);
+    this.autoVideoFor = bookId;
   },
   onState(s) {
     if (engine !== YT || !s) return;

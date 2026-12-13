@@ -353,6 +353,8 @@ function paintNowPlaying(b) {
   paintCover($('#pCover'), b);
   $('#playerBg').style.backgroundImage = b.cover ? cssUrl(b.cover) : '';
   $('#pTitle').textContent = $('#barTitle').textContent = b.title;
+  $('#pTitle').title = b.title;
+  if (typeof fitPlayer === 'function') requestAnimationFrame(fitPlayer);
   $('#pAuthor').textContent = [b.author, b.narrator && t('читает {x}', { x: b.narrator })].filter(Boolean).join(' · ');
   applyCoverColor(b);
 }

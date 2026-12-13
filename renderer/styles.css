@@ -545,21 +545,23 @@ body[data-cover="book"] #barCover { width: 36px; }
 .player-close { position: absolute; top: 12px; left: 14px; z-index: 3; }
 .player-main {
   position: relative; z-index: 1; min-height: 0; overflow-y: auto;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 26px 40px 22px;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  padding: 18px 40px 16px;
 }
-.cover-stage { position: relative; width: min(320px, 34vh, 70%); flex: none; margin-top: 4px; padding-bottom: 44px; }
+/* --cover-w is set by fitPlayer() so the whole player fits the window without scrolling */
+.cover-stage { position: relative; width: var(--cover-w, min(320px, 34vh, 70%)); flex: none; padding-bottom: 38px; }
 #pCover { width: 100%; border-radius: calc(var(--radius) * 1.1); box-shadow: 0 26px 64px rgba(0, 0, 0, 0.5); transition: box-shadow 0.12s; }
 #pCover.gen { font-size: min(110px, 13vh); }
 #viz { position: absolute; left: 10%; width: 80%; bottom: 6px; height: 28px; pointer-events: none; }
 .p-titles { text-align: center; margin-top: 0; max-width: 640px; }
-#pTitle { font: 600 clamp(22px, 2.6vw, 30px) / 1.2 var(--serif); letter-spacing: -0.005em; }
+#pTitle { font: 600 clamp(20px, min(2.4vw, 3.4vh), 30px) / 1.2 var(--serif); letter-spacing: -0.005em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 #pAuthor { color: var(--muted); margin-top: 4px; font-size: 1.05em; }
-#pChapter { color: var(--a); margin-top: 8px; font-weight: 500; min-height: 1.4em; }
-.seek-wrap { width: min(620px, 100%); margin-top: 18px; }
+#pChapter { color: var(--a); margin-top: 6px; font-weight: 500; min-height: 1.4em; }
+.seek-wrap { width: min(620px, 100%); margin-top: 12px; }
 .seek-times { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.86em; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.controls { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 18px; }
+.controls { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 12px; }
 .tool {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   min-width: 70px; height: 56px; padding: 0 8px; border-radius: 12px; color: var(--muted); font-size: 0.8em;
@@ -573,7 +575,7 @@ body[data-cover="book"] #barCover { width: 36px; }
 .tool.vol input { width: 100px; }
 #volIcon.muted { color: var(--faint); }
 #volIcon.muted svg path:last-child { display: none; }
-.book-progress { width: min(620px, 100%); margin-top: 20px; }
+.book-progress { width: min(620px, 100%); margin-top: 12px; }
 /* a slim overview of the whole book, quieter than the chapter seek bar above */
 .book-bar { position: relative; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--text) 9%, transparent); cursor: pointer; transition: height 0.15s, margin 0.15s; }
 .book-bar:hover { height: 7px; margin-top: -2px; margin-bottom: -2px; }
@@ -583,7 +585,9 @@ body[data-cover="book"] #barCover { width: 36px; }
 #bookMarks i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bg); opacity: 0.8; }
 #abMark { position: absolute; top: -3px; bottom: -3px; border-radius: 4px; background: color-mix(in srgb, var(--a) 35%, transparent); outline: 1px solid var(--a); pointer-events: none; }
 .bp-line { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 0.86em; margin-top: 8px; }
-.p-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 14px; }
+.p-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px; }
+/* sliders: no focus ring after a mouse drag, only for keyboard use */
+input[type="range"].by-pointer:focus-visible { outline: none; }
 #ytVideoBtn.on { color: var(--a); }
 
 /* range inputs */
@@ -1030,3 +1034,15 @@ body.player-open .toast, body:not(.has-book) .toast { bottom: 24px; }
 .empty-note small { color: var(--faint); font-size: 0.78em; margin-top: 6px; }
 .chart.is-empty::after { content: attr(data-empty); position: absolute; inset: 0 0 18px; display: grid; place-items: center; padding: 0 20px; text-align: center; color: var(--faint); font-size: 0.9em; }
 .chart.is-empty .goal-line { display: none; }
+
+/* very short windows: tighter player so it still fits without scrolling */
+@media (max-height: 660px) {
+  .player-main { padding-top: 10px; padding-bottom: 8px; }
+  .cover-stage { padding-bottom: 8px; }
+  #viz { display: none; }
+  .tool { height: 46px; }
+  .tools { margin-top: 6px; }
+  .book-progress { margin-top: 8px; }
+  .p-actions { margin-top: 2px; }
+  #pChapter { margin-top: 2px; }
+}
