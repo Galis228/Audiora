@@ -21,7 +21,7 @@ const needBook = (f) => () => {
 const gTool = (name) => needBook(() => {
   showPlayer();
   const el = $(`#player [data-tool="${name}"]`);
-  if (!el || el.hidden) { toast(t('Эта кнопка скрыта. Включите её в Настройках → Воспроизведение.')); return; }
+  if (!el || el.hidden) { toast(t('Эта кнопка скрыта. Включите её в Настройках → Внешний вид.')); return; }
   spot(el);
 });
 const gSide = (k) => needBook(() => { showPlayer(); setSideTab(k); spot($(`.side-tabs [data-side="${k}"]`)); });

@@ -1,0 +1,396 @@
+Без фона | Без фону | No background
+Дождь | Дощ | Rain
+Камин | Камін | Fireplace
+Поезд | Потяг | Train
+Море | Море | Sea
+Лес | Ліс | Forest
+Глава {n} | Розділ {n} | Chapter {n}
+Нет файлов | Немає файлів | No files
+Прослушана | Прослухана | Finished
+Серия | Серія | Series
+Автор | Автор | Author
+Подборка | Добірка | Collection
+Полка | Полиця | Shelf
+Сбросить | Скинути | Reset
+Ничего не найдено | Нічого не знайдено | Nothing found
+Название | Назва | Title
+Длительность | Тривалість | Length
+Прогресс | Прогрес | Progress
+Осталось | Залишилось | Left
+Автор неизвестен | Автор невідомий | Unknown author
+Продолжить | Продовжити | Continue
+осталось {x} | залишилось {x} | {x} left
+Пауза | Пауза | Pause
+Слушать | Слухати | Listen
+Убрать из очереди | Прибрати з черги | Remove from queue
+Добавить в очередь | Додати до черги | Add to queue
+Отметить непрослушанной | Позначити непрослуханою | Mark as unfinished
+Отметить прослушанной | Позначити прослуханою | Mark as finished
+Начать сначала | Почати спочатку | Start over
+Изменить… | Змінити… | Edit…
+Проверить новые выпуски | Перевірити нові випуски | Check for new episodes
+Обновить из файлов | Оновити з файлів | Refresh from files
+Срок: {d}… | Термін: {d}… | Deadline: {d}…
+Дослушать к сроку… | Дослухати до терміну… | Finish by a date…
+Найти главы по паузам… | Знайти розділи за паузами… | Find chapters by pauses…
+Склеить в M4B… | Склеїти в M4B… | Merge into M4B…
+Показать в проводнике | Показати в провіднику | Show in Explorer
+Экспорт закладок… | Експорт закладок… | Export bookmarks…
+Удалить из библиотеки | Видалити з бібліотеки | Remove from library
+Удалить «{x}» из библиотеки? | Видалити «{x}» з бібліотеки? | Remove “{x}” from the library?
+Файлы на диске останутся на месте, будут удалены только прогресс и закладки. | Файли на диску залишаться на місці, буде видалено лише прогрес і закладки. | Files on disk stay where they are; only progress and bookmarks are removed.
+Удалить | Видалити | Remove
+Отмена | Скасувати | Cancel
+Отмечено как прослушанная | Позначено як прослухану | Marked as finished
+Отметка снята | Позначку знято | Mark removed
+Сканирование… | Сканування… | Scanning…
+Распаковка архива… | Розпакування архіву… | Unpacking archive…
+Не удалось распаковать: {x} | Не вдалося розпакувати: {x} | Could not unpack: {x}
+Книги не найдены | Книжок не знайдено | No books found
+Добавлено книг: {a}, обновлено: {u} | Додано книжок: {a}, оновлено: {u} | Books added: {a}, updated: {u}
+Ошибка: {x} | Помилка: {x} | Error: {x}
+Файлы книги не найдены | Файли книжки не знайдено | Book files not found
+Книга обновлена | Книжку оновлено | Book updated
+Сканирование {a} из {b}: {c} | Сканування {a} з {b}: {c} | Scanning {a} of {b}: {c}
+Готово | Готово | Done
+Распаковка {x}… {p}% | Розпакування {x}… {p}% | Unpacking {x}… {p}%
+Библиотека обновлена | Бібліотеку оновлено | Library updated
+читает {x} | читає {x} | read by {x}
+Файлы книги не найдены. Возможно, папка перемещена. | Файли книжки не знайдено. Можливо, теку переміщено. | Book files not found. The folder may have been moved.
+Не удаётся воспроизвести: {x} | Не вдається відтворити: {x} | Can’t play: {x}
+Книга дослушана | Книжку дослухано | Book finished
+Книга дослушана: {x} 🎉 | Книжку дослухано: {x} 🎉 | Finished: {x} 🎉
+Книга прослушана. Дальше: {x} | Книжку прослухано. Далі: {x} | Book finished. Up next: {x}
+Книга прослушана 🎉 | Книжку прослухано 🎉 | Book finished 🎉
+Слушать «{x}» | Слухати «{x}» | Listen to “{x}”
+Нет непрослушанных книг | Немає непрослуханих книжок | No unfinished books
+Как насчёт «{x}»? | Як щодо «{x}»? | How about “{x}”?
+Выберите папку с аудиокнигами | Виберіть теку з аудіокнижками | Choose a folder with audiobooks
+Выберите файлы | Виберіть файли | Choose files
+Аудио, тексты и архивы | Аудіо, тексти й архіви | Audio, texts and archives
+версия {v} | версія {v} | version {v}
+Українська класика | Українська класика | Ukrainian classics
+Русская классика | Російська класика | Russian classics
+Поиск… | Пошук… | Searching…
+Нет связи с каталогом | Немає зв’язку з каталогом | Can’t reach the catalog
+Каталог не ответил | Каталог не відповів | The catalog didn’t respond
+Проверьте подключение к интернету и попробуйте ещё раз. Книги из вашей библиотеки работают без сети. | Перевірте підключення до інтернету й спробуйте ще раз. Книжки з вашої бібліотеки працюють без мережі. | Check your internet connection and try again. Books in your library work offline.
+Сервер LibriVox или Internet Archive сейчас недоступен. Попробуйте чуть позже. | Сервер LibriVox або Internet Archive зараз недоступний. Спробуйте трохи згодом. | LibriVox or Internet Archive is unavailable right now. Try again a bit later.
+Повторить | Повторити | Try again
+Найдено: {n} | Знайдено: {n} | Found: {n}
+Ничего не найдено. Попробуйте другой язык, «Весь Internet Archive» или другое написание (например, латиницей). | Нічого не знайдено. Спробуйте іншу мову, «Увесь Internet Archive» або інше написання (наприклад, латиницею). | Nothing found. Try another language, “All of Internet Archive” or a different spelling.
+В библиотеке | У бібліотеці | In library
+В этой записи нет файлов MP3. | У цьому записі немає файлів MP3. | This recording has no MP3 files.
+Не удалось скачать «{x}»: {e} | Не вдалося завантажити «{x}»: {e} | Could not download “{x}”: {e}
+Скачано: {x} | Завантажено: {x} | Downloaded: {x}
+Скачивание завершено | Завантаження завершено | Download complete
+Отменить | Скасувати | Cancel
+Звук | Звук | Sound
+Сон и отдых | Сон і відпочинок | Sleep and rest
+Библиотека | Бібліотека | Library
+Из интернета | З інтернету | From the internet
+Тексты и заметки | Тексти й нотатки | Texts and notes
+Мотивация | Мотивація | Motivation
+Инструменты | Інструменти | Tools
+Windows и вид | Windows і вигляд | Windows and look
+Сначала откройте любую книгу | Спершу відкрийте будь-яку книжку | Open any book first
+Эта кнопка скрыта. Включите её в Настройках → Внешний вид. | Цю кнопку приховано. Увімкніть її в Налаштуваннях → Вигляд. | This button is hidden. Turn it on in Settings → Appearance.
+Плеер | Плеєр | Player
+Большая обложка, перемотка, главы, время до конца главы и книги по часам. | Велика обкладинка, перемотування, розділи, час до кінця розділу й книжки за годинником. | Big cover, seeking, chapters, and the clock time when the chapter and book end.
+Нажмите на книгу или на нижнюю панель | Натисніть на книжку або на нижню панель | Click a book or the bottom bar
+Перемотка назад и вперёд | Перемотування назад і вперед | Skip back and forward
+Короткий шаг назад и длинный вперёд. Удерживайте кнопку — перемотка ускоряется. | Короткий крок назад і довгий уперед. Утримуйте кнопку — перемотування прискорюється. | A short step back and a long one forward. Hold the button to scrub faster.
+Плеер: кнопки ⟲ и ⟳ | Плеєр: кнопки ⟲ і ⟳ | Player: ⟲ and ⟳ buttons
+Скорость | Швидкість | Speed
+От 0,5× до 3,5×. Можно запоминать скорость для каждой книги или каждого чтеца. | Від 0,5× до 3,5×. Можна запам’ятовувати швидкість для кожної книжки чи кожного читця. | From 0.5× to 3.5×. Speed can be remembered per book or per narrator.
+Плеер → «Скорость» | Плеєр → «Швидкість» | Player → “Speed”
+«Что там было?» | «Що там було?» | “What was that?”
+Отскок на полминуты назад и история последних перемоток, чтобы вернуться после случайного перехода. | Відскок на пів хвилини назад та історія останніх перемотувань, щоб повернутися після випадкового переходу. | Jump back half a minute, plus a history of recent jumps to undo an accidental one.
+Плеер → «Что было?» | Плеєр → «Що було?» | Player → “What was?”
+Переслушать фразу | Переслухати фразу | Replay phrase
+Возвращает на несколько секунд и проигрывает чуть медленнее. | Повертає на кілька секунд і програє трохи повільніше. | Goes back a few seconds and plays it a little slower.
+Плеер → «Повторить» | Плеєр → «Повторити» | Player → “Replay”
+Перемотка по фразам | Перемотування за фразами | Skip by phrases
+Прыжок к предыдущей или следующей паузе в речи. | Стрибок до попередньої чи наступної паузи в мовленні. | Jump to the previous or next pause in speech.
+Горячие клавиши | Гарячі клавіші | Keyboard shortcuts
+Повтор A–B | Повтор A–B | A–B repeat
+Повторяет выбранный кусок по кругу. Удобно для языков и лекций. | Повторює вибраний фрагмент по колу. Зручно для мов і лекцій. | Loops the chosen part. Handy for languages and lectures.
+Плеер → «A–B» | Плеєр → «A–B» | Player → “A–B”
+Очередь «Слушать дальше» | Черга «Слухати далі» | “Up next” queue
+Книги включатся по порядку одна за другой. | Книжки вмикатимуться по черзі одна за одною. | Books play one after another in order.
+Правый щелчок по книге → «Добавить в очередь» | Правий клік по книжці → «Додати до черги» | Right-click a book → “Add to queue”
+Палитра команд | Палітра команд | Command palette
+Поиск книг, глав и любых действий с клавиатуры. | Пошук книжок, розділів і будь-яких дій з клавіатури. | Find books, chapters and any action from the keyboard.
+Ctrl+K в любом месте | Ctrl+K будь-де | Ctrl+K anywhere
+Эквалайзер и усиление голоса | Еквалайзер і підсилення голосу | Equalizer and voice boost
+Пресеты «Голос», «Бас», ручная настройка, компрессор для тихих записей. | Пресети «Голос», «Бас», ручне налаштування, компресор для тихих записів. | “Voice” and “Bass” presets, manual bands, a compressor for quiet recordings.
+Настройки → Звук | Налаштування → Звук | Settings → Sound
+Пропуск тишины | Пропуск тиші | Silence skipping
+Сокращает долгие паузы. Сэкономленное время видно в статистике. | Скорочує довгі паузи. Зекономлений час видно в статистиці. | Shortens long pauses. The time saved shows up in statistics.
+«Голос в комнате» | «Голос у кімнаті» | “Voice in the room”
+Объёмный звук для наушников: чтец звучит перед вами, а не внутри головы. | Об’ємний звук для навушників: читець звучить перед вами, а не всередині голови. | Spatial sound for headphones: the narrator is in front of you, not inside your head.
+Настройки → Звук → Пространство | Налаштування → Звук → Простір | Settings → Sound → Space
+Фоновая атмосфера | Фонова атмосфера | Background ambience
+Тихий дождь, камин, поезд, море или лес под голос чтеца. | Тихий дощ, камін, потяг, море чи ліс під голос читця. | Soft rain, a fireplace, a train, the sea or a forest under the narrator’s voice.
+Плеер → «Фон» | Плеєр → «Фон» | Player → “Ambience”
+Устройство вывода | Пристрій виведення | Output device
+Только наушники, не меняя устройство по умолчанию в Windows. | Лише навушники, не змінюючи типовий пристрій у Windows. | Just headphones, without changing the Windows default device.
+Выравнивание громкости | Вирівнювання гучності | Volume leveling
+Главы и файлы звучат одинаково громко, звук плавно нарастает при старте. | Розділи й файли звучать однаково гучно, звук плавно наростає на старті. | Chapters and files sound equally loud, and sound fades in on start.
+Таймер сна | Таймер сну | Sleep timer
+Минуты или «до конца главы». Мягкий сигнал за минуту, продление движением мыши. | Хвилини або «до кінця розділу». М’який сигнал за хвилину, продовження рухом миші. | Minutes or “end of chapter”. A soft chime a minute before; move the mouse to extend.
+Плеер → луна | Плеєр → місяць | Player → moon
+«Где я уснул» | «Де я заснув» | “Where I fell asleep”
+Когда срабатывает таймер, Audiora сама ставит закладку. | Коли спрацьовує таймер, Audiora сама ставить закладку. | When the timer fires, Audiora adds a bookmark on its own.
+Плеер → Закладки | Плеєр → Закладки | Player → Bookmarks
+Режим «Перед сном» | Режим «Перед сном» | Bedtime mode
+Тише, медленнее, тёмный экран и таймер — одной кнопкой. | Тихіше, повільніше, темний екран і таймер — однією кнопкою. | Quieter, slower, a dark screen and a timer, all with one button.
+Плеер → «Перед сном» | Плеєр → «Перед сном» | Player → “Bedtime”
+Автопауза | Автопауза | Auto-pause
+Пауза при звонке, при отключении наушников и при блокировке компьютера. | Пауза під час дзвінка, від’єднання навушників і блокування комп’ютера. | Pauses for calls, unplugged headphones and a locked computer.
+Настройки → Автопауза | Налаштування → Автопауза | Settings → Auto-pause
+Добавление книг | Додавання книжок | Adding books
+Папки, файлы, ZIP-архивы, перетаскивание прямо в окно. | Теки, файли, ZIP-архіви, перетягування просто у вікно. | Folders, files, ZIP archives, or drag them into the window.
+Кнопка «Добавить» | Кнопка «Додати» | The “Add” button
+Слежение за папками | Стеження за теками | Folder watching
+Новые книги из выбранных папок появляются сами. | Нові книжки з вибраних тек з’являються самі. | New books from chosen folders appear by themselves.
+Настройки → Библиотека | Налаштування → Бібліотека | Settings → Library
+Изменить книгу | Змінити книжку | Edit book
+Название, автор, чтец, серия, полки, обложка из файла, буфера или интернета. | Назва, автор, читець, серія, полиці, обкладинка з файлу, буфера чи інтернету. | Title, author, narrator, series, shelves, a cover from a file, the clipboard or the web.
+Правый щелчок по книге → «Изменить…» | Правий клік по книжці → «Змінити…» | Right-click a book → “Edit…”
+Серии и полки | Серії та полиці | Series and shelves
+Книги собираются в серии по порядку и на полки по тегам, с коллажем обложек. | Книжки збираються в серії по порядку й на полиці за тегами, з колажем обкладинок. | Books gather into ordered series and tagged shelves, with a cover collage.
+Вкладка «Полки и серии» | Вкладка «Полиці та серії» | The “Shelves and series” tab
+Подборки по настроению | Добірки за настроєм | Mood collections
+«На один вечер», «Почти дослушано», «Для долгой дороги» — собираются сами. | «На один вечір», «Майже дослухано», «Для довгої дороги» — збираються самі. | “For one evening”, “Almost done”, “For a long trip” fill themselves.
+Полки и серии → вверху | Полиці та серії → угорі | Shelves and series → at the top
+Главы по паузам | Розділи за паузами | Chapters by pauses
+Книга одним файлом без глав? Audiora найдёт длинные паузы и предложит разбивку. | Книжка одним файлом без розділів? Audiora знайде довгі паузи й запропонує поділ. | One big file with no chapters? Audiora finds long pauses and suggests a split.
+Правый щелчок по книге → «Найти главы по паузам…» | Правий клік по книжці → «Знайти розділи за паузами…» | Right-click a book → “Find chapters by pauses…”
+«Что послушать?» | «Що послухати?» | “What to listen to?”
+Случайная непрочитанная книга из вашей библиотеки. | Випадкова непрочитана книжка з вашої бібліотеки. | A random unfinished book from your library.
+Поиск дубликатов | Пошук дублікатів | Find duplicates
+Находит одну и ту же книгу, добавленную дважды. | Знаходить ту саму книжку, додану двічі. | Finds the same book added twice.
+Каталог бесплатных книг | Каталог безкоштовних книжок | Free books catalog
+LibriVox и Internet Archive с фильтром по языку и подборками классики. | LibriVox та Internet Archive з фільтром за мовою й добірками класики. | LibriVox and Internet Archive with a language filter and classics collections.
+Вкладка «Каталог» | Вкладка «Каталог» | The “Catalog” tab
+Видео, плейлист или целый канал. Место, скорость и главы из таймкодов запоминаются. | Відео, плейлист чи цілий канал. Місце, швидкість і розділи з таймкодів запам’ятовуються. | A video, a playlist or a whole channel. Position, speed and timestamp chapters are kept.
+Добавить → «По ссылке» | Додати → «За посиланням» | Add → “From a link”
+Подкасты | Подкасти | Podcasts
+RSS-ссылка — и новые выпуски подтягиваются сами. | RSS-посилання — і нові випуски підтягуються самі. | An RSS link, and new episodes arrive by themselves.
+Озвучка текстов | Озвучення текстів | Text-to-speech
+EPUB, FB2 и TXT читаются вслух голосами Windows, в том числе на украинском. | EPUB, FB2 і TXT читаються вголос голосами Windows, зокрема українською. | EPUB, FB2 and TXT are read aloud by Windows voices, including Ukrainian.
+Добавьте текстовый файл как книгу | Додайте текстовий файл як книжку | Add a text file as a book
+Текст рядом со звуком | Текст поруч зі звуком | Text next to the audio
+Если рядом с аудио есть EPUB или FB2, текст покажется в плеере. | Якщо поруч з аудіо є EPUB чи FB2, текст з’явиться в плеєрі. | If there’s an EPUB or FB2 next to the audio, its text shows in the player.
+Плеер → «Текст» | Плеєр → «Текст» | Player → “Text”
+Закладки и цитаты | Закладки й цитати | Bookmarks and quotes
+Заметка к месту, цитата из текста, экспорт в Markdown. | Нотатка до місця, цитата з тексту, експорт у Markdown. | A note at a spot, a quote from the text, export to Markdown.
+Плеер → «Закладка» | Плеєр → «Закладка» | Player → “Bookmark”
+Голосовые закладки | Голосові закладки | Voice bookmarks
+Наговорите короткую заметку прямо в нужном месте книги. | Наговоріть коротку нотатку просто в потрібному місці книжки. | Record a short spoken note right at the spot in the book.
+Окно закладки → «Записать голосом» | Вікно закладки → «Записати голосом» | Bookmark window → “Record voice”
+«Хочу послушать» | «Хочу послухати» | “Want to listen”
+Книги, которые вам советовали, с пометкой, кто посоветовал. | Книжки, які вам радили, з позначкою, хто порадив. | Books people recommended, with a note of who did.
+Вкладка «Хочу послушать» | Вкладка «Хочу послухати» | The “Want to listen” tab
+Цель на день | Мета на день | Daily goal
+Кольцо прогресса, серия дней подряд, напоминание вечером. | Кільце прогресу, серія днів поспіль, нагадування ввечері. | A progress ring, a day streak and an evening reminder.
+Статистика | Статистика | Statistics
+Календарь прослушивания | Календар прослуховування | Listening calendar
+Тепловая карта года: в какие дни и сколько вы слушали. | Теплова карта року: у які дні й скільки ви слухали. | A heatmap of the year: which days you listened and how much.
+Статистика → Календарь | Статистика → Календар | Statistics → Calendar
+«Успею к сроку» | «Встигну до терміну» | “Finish by a date”
+Укажите дату — Audiora посчитает минуты в день и поднимет цель дня. | Вкажіть дату — Audiora порахує хвилини на день і підніме мету дня. | Pick a date: Audiora works out the minutes per day and raises your daily goal.
+Правый щелчок по книге → «Дослушать к сроку…» | Правий клік по книжці → «Дослухати до терміну…» | Right-click a book → “Finish by a date…”
+Достижения | Досягнення | Achievements
+Тридцать с лишним наград: от первой книги до ста дней подряд. | Понад тридцять нагород: від першої книжки до ста днів поспіль. | Over thirty awards, from your first book to a hundred days in a row.
+Статистика → Достижения | Статистика → Досягнення | Statistics → Achievements
+Итоги года | Підсумки року | Year in review
+Карточка «Ваш год в аудиокнигах», которую можно сохранить картинкой. | Картка «Ваш рік в аудіокнижках», яку можна зберегти картинкою. | A “Your year in audiobooks” card you can save as an image.
+Статистика → внизу | Статистика → унизу | Statistics → at the bottom
+Склеить в M4B | Склеїти в M4B | Merge into M4B
+Папка MP3 превращается в один файл M4B с главами и обложкой. | Тека MP3 перетворюється на один файл M4B з розділами й обкладинкою. | A folder of MP3s becomes one M4B file with chapters and a cover.
+Правый щелчок по книге из нескольких файлов | Правий клік по книжці з кількох файлів | Right-click a book made of several files
+Экспорт и импорт настроек | Експорт та імпорт налаштувань | Export and import settings
+Перенесите свои настройки на другой компьютер одним файлом. | Перенесіть свої налаштування на інший комп’ютер одним файлом. | Move your settings to another computer in one file.
+Настройки → Общие | Налаштування → Загальні | Settings → General
+Любое действие можно повесить на свою клавишу. | Будь-яку дію можна призначити на свою клавішу. | Any action can be bound to your own key.
+Настройки → Горячие клавиши | Налаштування → Гарячі клавіші | Settings → Keyboard shortcuts
+Темы и цвет акцента | Теми й колір акценту | Themes and accent color
+Тёмная, чёрная, светлая, сепия; плеер подстраивается под цвет обложки. | Темна, чорна, світла, сепія; плеєр підлаштовується під колір обкладинки. | Dark, black, light and sepia; the player adapts to the cover color.
+Настройки → Внешний вид | Налаштування → Вигляд | Settings → Appearance
+Мини-плеер и трей | Міні-плеєр і трей | Mini player and tray
+Маленькое окошко поверх остальных и управление из трея. | Маленьке віконце поверх інших і керування з трею. | A small always-on-top window and controls in the tray.
+Кнопки на панели задач | Кнопки на панелі завдань | Taskbar buttons
+Пауза и перемотка в превью окна, прогресс на значке. | Пауза й перемотування в мініатюрі вікна, прогрес на значку. | Pause and skip in the window preview, progress on the icon.
+Наведите на значок Audiora на панели задач | Наведіть на значок Audiora на панелі завдань | Hover over the Audiora icon on the taskbar
+Полный экран | Повний екран | Full screen
+Только обложка, текст и звук — без отвлечений. | Лише обкладинка, текст і звук — без відволікань. | Just the cover, the text and the sound, with no distractions.
+Масштаб и язык | Масштаб і мова | Zoom and language
+Ctrl + плюс/минус меняют масштаб; интерфейс на русском, украинском и английском. | Ctrl + плюс/мінус змінюють масштаб; інтерфейс російською, українською та англійською. | Ctrl + plus/minus change the zoom; the interface is in Russian, Ukrainian and English.
+Все возможности | Усі можливості | All features
+Попробовать | Спробувати | Try it
+Поиск | Пошук | Search
+не привязан | не призначено | not set
+Сохранено | Збережено | Saved
+Не удалось загрузить обложку | Не вдалося завантажити обкладинку | Could not load the cover
+Обложка обновлена | Обкладинку оновлено | Cover updated
+Выберите картинку | Виберіть зображення | Choose an image
+В буфере обмена нет картинки | У буфері обміну немає зображення | There’s no image in the clipboard
+Нет соединения с интернетом | Немає з’єднання з інтернетом | No internet connection
+Обложка | Обкладинка | Cover
+Описание | Опис | Description
+Всё | Усе | All
+На один вечер | На один вечір | For one evening
+Осталось меньше трёх часов | Залишилося менше трьох годин | Less than three hours left
+Почти дослушано | Майже дослухано | Almost finished
+Пройдено больше 80% | Пройдено понад 80% | More than 80% done
+На выходные | На вихідні | For the weekend
+От трёх до десяти часов | Від трьох до десяти годин | Three to ten hours
+Для долгой дороги | Для довгої дороги | For a long trip
+Больше пятнадцати часов | Понад п’ятнадцять годин | Over fifteen hours
+Начато и забыто | Почато й забуто | Started and forgotten
+Не открывали больше месяца | Не відкривали понад місяць | Not opened for over a month
+Новые в библиотеке | Нові в бібліотеці | New in the library
+Добавлены за две недели и ещё не начаты | Додані за два тижні й ще не початі | Added in the last two weeks and not started
+Классика | Класика | Classics
+Шевченко, Франко, Толстой, Чехов и другие | Шевченко, Франко, Толстой, Чехов та інші | Shevchenko, Franko, Tolstoy, Chekhov and others
+Читает компьютер | Читає комп’ютер | Read by the computer
+Тексты, которые озвучивает голос системы | Тексти, які озвучує голос системи | Texts voiced by a system voice
+Переслушиваю | Переслуховую | Listening again
+Дослушаны и открыты снова | Дослухані й відкриті знову | Finished and opened again
+прослушано {n} | прослухано {n} | {n} finished
+Серии | Серії | Series
+Укажите серию в окне «Изменить книгу», и книги соберутся здесь по порядку. | Вкажіть серію у вікні «Змінити книжку», і книжки зберуться тут по порядку. | Set a series in “Edit book” and the books will gather here in order.
+Полки | Полиці | Shelves
+Добавьте книгам полки (теги), например «Фантастика» или «Для поездок». | Додайте книжкам полиці (теги), наприклад «Фантастика» чи «Для поїздок». | Give books shelves (tags), such as “Sci-fi” or “For trips”.
+Авторы | Автори | Authors
+Дубликатов не найдено 👍 | Дублікатів не знайдено 👍 | No duplicates found 👍
+Ссылка содержит и видео, и плейлист. Что добавить? | Посилання містить і відео, і плейлист. Що додати? | The link has both a video and a playlist. What should be added?
+Загружаю список видео канала… Это может занять минуту. | Завантажую список відео каналу… Це може тривати хвилину. | Loading the channel’s videos… This can take a minute.
+Получаю данные с YouTube… | Отримую дані з YouTube… | Getting data from YouTube…
+Загружаю ленту подкаста… | Завантажую стрічку подкасту… | Loading the podcast feed…
+Обновлено: {x} | Оновлено: {x} | Updated: {x}
+Добавлено: {x} | Додано: {x} | Added: {x}
+Не получилось: {x} | Не вийшло: {x} | Didn’t work: {x}
+по ссылке нет RSS-ленты подкаста | за посиланням немає RSS-стрічки подкасту | there’s no podcast RSS feed at this link
+ошибка сети | помилка мережі | network error
+в ленте нет выпусков | у стрічці немає випусків | the feed has no episodes
+Начало | Початок | Start
+{x}: новых выпусков — {n} | {x}: нових випусків — {n} | {x}: {n} new episodes
+Новых выпусков: {n} | Нових випусків: {n} | New episodes: {n}
+Новых выпусков нет | Нових випусків немає | No new episodes
+Не удалось обновить: {x} | Не вдалося оновити: {x} | Could not refresh: {x}
+Список пуст. Записывайте сюда книги, которые вам посоветовали, — с пометкой, кто именно. | Список порожній. Записуйте сюди книжки, які вам порадили, — з позначкою, хто саме. | The list is empty. Write down books people recommend here, with who recommended them.
+Отметить | Позначити | Mark
+Посоветовал(а): {x} | Порадив(-ла): {x} | Recommended by {x}
+Найти в каталоге | Знайти в каталозі | Find in catalog
+Уже в списке «Хочу послушать» | Уже в списку «Хочу послухати» | Already in “Want to listen”
+Добавлено в «Хочу послушать» | Додано до «Хочу послухати» | Added to “Want to listen”
+Конвертация уже идёт | Конвертація вже триває | A conversion is already running
+Сохранить как M4B | Зберегти як M4B | Save as M4B
+Ошибка конвертации: {x} | Помилка конвертації: {x} | Conversion error: {x}
+Готово: {x} | Готово: {x} | Done: {x}
+Добавить в библиотеку | Додати до бібліотеки | Add to library
+Конвертация завершена | Конвертацію завершено | Conversion finished
+Не удалось найти паузы: {x} | Не вдалося знайти паузи: {x} | Could not find pauses: {x}
+{x} с | {x} с | {x} s
+{x} мин | {x} хв | {x} min
+пауз найдено: {n} | пауз знайдено: {n} | pauses found: {n}
+Глав создано: {n} | Розділів створено: {n} | Chapters created: {n}
+Снять отметку «прослушана» | Зняти позначку «прослухана» | Unmark as finished
+Прослушано {p}% · осталось {x} | Прослухано {p}% · залишилось {x} | {p}% listened · {x} left
+(при {x}) | (за {x}) | (at {x})
+Глава закончится в {x} | Розділ закінчиться о {x} | Chapter ends at {x}
+Книга — {x} | Книжка — {x} | Book at {x}
+в {x} | о {x} | at {x}
+Глава {a} из {b} · {c} | Розділ {a} з {b} · {c} | Chapter {a} of {b} · {c}
+Сохранено для «{x}» | Збережено для «{x}» | Saved for “{x}”
+Запомнить для «{x}» | Запам’ятати для «{x}» | Remember for “{x}”
+Фон | Фон | Ambience
+5 мин | 5 хв | 5 min
+10 мин | 10 хв | 10 min
+15 мин | 15 хв | 15 min
+20 мин | 20 хв | 20 min
+30 мин | 30 хв | 30 min
+45 мин | 45 хв | 45 min
+1 час | 1 година | 1 hour
+1,5 часа | 1,5 години | 1.5 hours
+Конец главы | Кінець розділу | End of chapter
+Выкл | Вимк | Off
+Остановлю в конце главы | Зупиню в кінці розділу | Will stop at the end of the chapter
+Таймер сна: {x} | Таймер сну: {x} | Sleep timer: {x}
+до конца главы | до кінця розділу | until the chapter ends
+Глава | Розділ | Chapter
+Таймер сна продлён на {x} | Таймер сну продовжено на {x} | Sleep timer extended by {x}
+Где я уснул | Де я заснув | Where I fell asleep
+Таймер сна продлён | Таймер сну продовжено | Sleep timer extended
+Новая цитата | Нова цитата | New quote
+Новая закладка | Нова закладка | New bookmark
+Остановить | Зупинити | Stop
+Перезаписать | Перезаписати | Record again
+Записать голосом | Записати голосом | Record voice
+Нет доступа к микрофону. Разрешите его в параметрах Windows → Конфиденциальность → Микрофон. | Немає доступу до мікрофона. Дозвольте його в параметрах Windows → Конфіденційність → Мікрофон. | No microphone access. Allow it in Windows Settings → Privacy → Microphone.
+Запись не найдена | Запис не знайдено | Recording not found
+Не удалось сохранить запись: {x} | Не вдалося зберегти запис: {x} | Could not save the recording: {x}
+Голосовая закладка сохранена | Голосову закладку збережено | Voice bookmark saved
+Цитата сохранена | Цитату збережено | Quote saved
+Закладка добавлена | Закладку додано | Bookmark added
+Закладок пока нет. | Закладок поки немає. | No bookmarks yet.
+Нажмите «Закладка» или клавишу B, чтобы отметить важное место. В тексте книги можно выделить фрагмент и сохранить его как цитату. | Натисніть «Закладка» або клавішу B, щоб позначити важливе місце. У тексті книжки можна виділити фрагмент і зберегти його як цитату. | Press “Bookmark” or the B key to mark an important spot. In the book’s text, select a passage to save it as a quote.
+Голосовая заметка | Голосова нотатка | Voice note
+Изменить | Змінити | Edit
+Закладка | Закладка | Bookmark
+Экспорт закладок | Експорт закладок | Export bookmarks
+цитаты и закладки | цитати й закладки | quotes and bookmarks
+закладки | закладки | bookmarks
+Текст | Текст | Text
+Сохранено: {x} | Збережено: {x} | Saved: {x}
+Отмотать на {x} | Перемотати на {x} | Go back to {x}
+до перехода к {x} | до переходу на {x} | before jumping to {x}
+Повтор A–B выключен | Повтор A–B вимкнено | A–B repeat off
+Точка A: {x}. Нажмите ещё раз в точке B | Точка A: {x}. Натисніть ще раз у точці B | Point A: {x}. Press again at point B
+Повтор {a} — {b} | Повтор {a} — {b} | Repeating {a} – {b}
+Пауза: идёт звонок | Пауза: триває дзвінок | Paused: a call is on
+Пауза: рядом говорят | Пауза: поруч говорять | Paused: someone is talking nearby
+Пауза: наушники отключены | Пауза: навушники від’єднано | Paused: headphones unplugged
+Пауза: компьютер заблокирован | Пауза: комп’ютер заблоковано | Paused: computer locked
+Нет доступа к микрофону | Немає доступу до мікрофона | No microphone access
+Воспроизвести | Відтворити | Play
+Следующая глава | Наступний розділ | Next chapter
+Предыдущая глава | Попередній розділ | Previous chapter
+Изменить книгу… | Змінити книжку… | Edit book…
+Открыть плеер | Відкрити плеєр | Open player
+Хочу послушать | Хочу послухати | Want to listen
+Полки и серии | Полиці та серії | Shelves and series
+Настройки | Налаштування | Settings
+Гид по возможностям | Гід можливостями | Features guide
+Мини-плеер | Міні-плеєр | Mini player
+Добавить по ссылке (YouTube, подкаст)… | Додати за посиланням (YouTube, подкаст)… | Add from a link (YouTube, podcast)…
+Назад | Назад | Back
+Вперёд | Вперед | Forward
+Пауза / воспроизведение | Пауза / відтворення | Play / pause
+Открыть Audiora | Відкрити Audiora | Open Audiora
+Закрыть | Закрити | Close
+Ничего не играет | Нічого не грає | Nothing playing
+Загрузка текста… | Завантаження тексту… | Loading text…
+Не удалось открыть текст: {x} | Не вдалося відкрити текст: {x} | Could not open the text: {x}
+Добавлено в очередь: {x} | Додано до черги: {x} | Added to queue: {x}
+Очередь пуста. | Черга порожня. | The queue is empty.
+Добавляйте книги через правый клик → «Добавить в очередь». Когда текущая книга закончится, включится следующая. | Додавайте книжки через правий клік → «Додати до черги». Коли поточна книжка закінчиться, увімкнеться наступна. | Add books with right-click → “Add to queue”. When the current book ends, the next one starts.
+Выше | Вище | Up
+Ниже | Нижче | Down
+Убрать | Прибрати | Remove
+Чтец | Читець | Narrator
+Год | Рік | Year
+Добавлена | Додано | Added
+Источник | Джерело | Source
+Описания нет. Его можно найти в интернете в окне «Изменить книгу». | Опису немає. Його можна знайти в інтернеті у вікні «Змінити книжку». | No description. You can find one online in “Edit book”.
+при вашем темпе — к {x} | за вашого темпу — до {x} | at your pace, by {x}
+Перемотка назад | Перемотування назад | Skip back
+Перемотка вперёд | Перемотування вперед | Skip forward
+К предыдущей фразе | До попередньої фрази | Previous phrase
+К следующей фразе | До наступної фрази | Next phrase
+Медленнее | Повільніше | Slower
+Быстрее | Швидше | Faster
+Обычная скорость | Звичайна швидкість | Normal speed

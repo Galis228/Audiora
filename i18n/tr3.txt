@@ -1,0 +1,264 @@
+Наушники и компьютер | Навушники й комп’ютер | Headphones and computer
+Папки | Теки | Folders
+Отображение | Відображення | Display
+Обслуживание | Обслуговування | Maintenance
+Цель дня | Мета дня | Daily goal
+Календарь | Календар | Calendar
+Данные | Дані | Data
+Голоса | Голоси | Voices
+Чтение | Читання | Reading
+YouTube и подкасты | YouTube і подкасти | YouTube and podcasts
+Клавиатура | Клавіатура | Keyboard
+Колесо мыши | Коліщатко миші | Mouse wheel
+Недавние книги | Нещодавні книжки | Recent books
+Показать Audiora | Показати Audiora | Show Audiora
+Выход | Вихід | Quit
+Проверяю обновления… | Перевіряю оновлення… | Checking for updates…
+Скачиваю версию {v}… {p}% | Завантажую версію {v}… {p}% | Downloading version {v}… {p}%
+Версия {v} готова к установке | Версія {v} готова до встановлення | Version {v} is ready to install
+У вас последняя версия | У вас остання версія | You have the latest version
+Не удалось проверить обновления | Не вдалося перевірити оновлення | Could not check for updates
+Обновления работают только в установленной версии | Оновлення працюють лише у встановленій версії | Updates work only in the installed version
+Доступна новая версия {v} | Доступна нова версія {v} | Version {v} is available
+Дополнительно | Додатково | Advanced
+Центр | Центр | Center
+Л {n} | Л {n} | L {n}
+П {n} | П {n} | R {n}
+По теме | Як у темі | Theme
+Папки ещё не добавлены | Теки ще не додано | No folders added yet
+Добавить папку… | Додати теку… | Add folder…
+Пока пусто | Поки порожньо | Empty for now
+Прослушать | Прослухати | Listen
+Нажмите клавиши… | Натисніть клавіші… | Press keys…
+Вернуть стандартные | Повернути типові | Restore defaults
+Проверить | Перевірити | Check
+Экспорт… | Експорт… | Export…
+Импорт… | Імпорт… | Import…
+Найти | Знайти | Find
+Сбросить… | Скинути… | Reset…
+Открыть настройки речи Windows | Відкрити налаштування мовлення Windows | Open Windows speech settings
+Пробел | Пробіл | Space
+Автоматически | Автоматично | Automatic
+недоступен | недоступний | unavailable
+Голосов для этого языка не установлено | Голосів для цієї мови не встановлено | No voices installed for this language
+Устройство {n} | Пристрій {n} | Device {n}
+Отключённое устройство | Від’єднаний пристрій | Disconnected device
+Нужна хотя бы одна вкладка | Потрібна хоча б одна вкладка | At least one tab is needed
+Выберите папку | Виберіть теку | Choose a folder
+Это пример голоса. | Це приклад голосу. | This is a sample of the voice.
+Сочетание {k} снято с действия «{a}» | Сполучення {k} знято з дії «{a}» | {k} was removed from “{a}”
+Сбросить всю статистику? | Скинути всю статистику? | Reset all statistics?
+Время прослушивания, серии дней и итоги года будут удалены. Достижения останутся. | Час прослуховування, серії днів і підсумки року буде видалено. Досягнення залишаться. | Listening time, streaks and year in review will be deleted. Achievements stay.
+Статистика сброшена | Статистику скинуто | Statistics reset
+Как добавить голоса | Як додати голоси | How to add voices
+Откройте «Параметры Windows» → «Время и язык» → «Речь» → «Добавить голоса» и установите украинский, русский или английский голос. После установки перезапустите Audiora. | Відкрийте «Параметри Windows» → «Час і мова» → «Мовлення» → «Додати голоси» й установіть український, російський чи англійський голос. Після встановлення перезапустіть Audiora. | Open Windows Settings → Time & language → Speech → Add voices and install a Ukrainian, Russian or English voice. Then restart Audiora.
+Открыть параметры | Відкрити параметри | Open settings
+Экспорт настроек | Експорт налаштувань | Export settings
+Импорт настроек | Імпорт налаштувань | Import settings
+Это не файл настроек Audiora | Це не файл налаштувань Audiora | This isn’t an Audiora settings file
+Импортировано настроек: {n} | Імпортовано налаштувань: {n} | Settings imported: {n}
+Не удалось импортировать: {x} | Не вдалося імпортувати: {x} | Could not import: {x}
+Вернуть стандартные настройки раздела «{x}»? | Повернути типові налаштування розділу «{x}»? | Restore default settings in “{x}”?
+Вернуть | Повернути | Restore
+Сбросить все настройки? | Скинути всі налаштування? | Reset all settings?
+Книги, прогресс, закладки и статистика останутся. Папки библиотеки тоже сохранятся. | Книжки, прогрес, закладки й статистика залишаться. Теки бібліотеки теж збережуться. | Books, progress, bookmarks and statistics stay. Library folders are kept too.
+Цель дня выполнена! 🎯 | Мету дня виконано! 🎯 | Daily goal reached! 🎯
+Цель дня выполнена | Мету дня виконано | Daily goal reached
+Вы послушали {x} сегодня | Ви послухали {x} сьогодні | You listened for {x} today
+Первая книга | Перша книжка | First book
+Дослушать первую книгу | Дослухати першу книжку | Finish your first book
+Книжная полка | Книжкова полиця | Bookshelf
+Дослушать 5 книг | Дослухати 5 книжок | Finish 5 books
+Библиотекарь | Бібліотекар | Librarian
+Дослушать 10 книг | Дослухати 10 книжок | Finish 10 books
+Эрудит | Ерудит | Scholar
+Дослушать 25 книг | Дослухати 25 книжок | Finish 25 books
+Книжный мудрец | Книжковий мудрець | Book sage
+Дослушать 50 книг | Дослухати 50 книжок | Finish 50 books
+Легенда | Легенда | Legend
+Дослушать 100 книг | Дослухати 100 книжок | Finish 100 books
+Первый час | Перша година | First hour
+Слушать 1 час | Слухати 1 годину | Listen for 1 hour
+10 часов | 10 годин | 10 hours
+Слушать 10 часов | Слухати 10 годин | Listen for 10 hours
+100 часов | 100 годин | 100 hours
+Слушать 100 часов | Слухати 100 годин | Listen for 100 hours
+500 часов | 500 годин | 500 hours
+Слушать 500 часов | Слухати 500 годин | Listen for 500 hours
+Тысяча часов | Тисяча годин | A thousand hours
+Слушать 1000 часов | Слухати 1000 годин | Listen for 1000 hours
+Разогрев | Розминка | Warming up
+3 дня подряд | 3 дні поспіль | 3 days in a row
+Неделя подряд | Тиждень поспіль | A week in a row
+7 дней подряд | 7 днів поспіль | 7 days in a row
+Месяц подряд | Місяць поспіль | A month in a row
+30 дней подряд | 30 днів поспіль | 30 days in a row
+Сто дней | Сто днів | A hundred days
+100 дней подряд | 100 днів поспіль | 100 days in a row
+Марафон | Марафон | Marathon
+3 часа за один день | 3 години за один день | 3 hours in one day
+Ночная сова | Нічна сова | Night owl
+Слушать после полуночи | Слухати після опівночі | Listen after midnight
+Жаворонок | Жайворонок | Early bird
+Слушать до 7 утра | Слухати до 7 ранку | Listen before 7 a.m.
+Экономия | Економія | Thrifty
+Сэкономить 1 час ускорением и пропуском тишины | Зекономити 1 годину прискоренням і пропуском тиші | Save 1 hour with speed and silence skipping
+Скорость света | Швидкість світла | Speed of light
+Сэкономить 10 часов | Зекономити 10 годин | Save 10 hours
+Любимый автор | Улюблений автор | Favorite author
+Дослушать 5 книг одного автора | Дослухати 5 книжок одного автора | Finish 5 books by one author
+Вся серия | Уся серія | Whole series
+Дослушать все книги серии | Дослухати всі книжки серії | Finish every book in a series
+Дослушать книгу классика: Шевченко, Франко, Толстой, Чехов… | Дослухати книжку класика: Шевченко, Франко, Толстой, Чехов… | Finish a classic: Shevchenko, Franko, Tolstoy, Chekhov…
+Внимательный слушатель | Уважний слухач | Attentive listener
+Поставить 10 закладок | Поставити 10 закладок | Add 10 bookmarks
+Цитатник | Цитатник | Quote keeper
+Сохранить 5 цитат | Зберегти 5 цитат | Save 5 quotes
+Исследователь | Дослідник | Explorer
+Скачать книгу из каталога | Завантажити книжку з каталогу | Download a book from the catalog
+Подкастер | Подкастер | Podcaster
+Послушать подкаст | Послухати подкаст | Listen to a podcast
+Ютубер | Ютубер | YouTuber
+Послушать книгу с YouTube | Послухати книжку з YouTube | Listen to a book from YouTube
+Послушать озвученную текстовую книгу | Послухати озвучену текстову книжку | Listen to a text book read aloud
+Коллекционер | Колекціонер | Collector
+50 книг в библиотеке | 50 книжок у бібліотеці | 50 books in the library
+Планировщик | Планувальник | Planner
+Добавить 5 книг в «Хочу послушать» | Додати 5 книжок до «Хочу послухати» | Add 5 books to “Want to listen”
+Точно в цель | Точно в ціль | Bullseye
+Выполнить цель дня 7 раз | Виконати мету дня 7 разів | Reach the daily goal 7 times
+Достижение: {x} | Досягнення: {x} | Achievement: {x}
+Новое достижение | Нове досягнення | New achievement
+сегодня из {x} | сьогодні з {x} | today of {x}
+сегодня | сьогодні | today
+дней подряд · рекорд {n} | днів поспіль · рекорд {n} | days in a row · best {n}
+на этой неделе | цього тижня | this week
+всего · книг дослушано: {n} | усього · книжок дослухано: {n} | total · books finished: {n}
+сэкономлено ускорением и пропуском тишины | зекономлено прискоренням і пропуском тиші | saved with speed and silence skipping
+Здесь появятся ваши минуты, как только вы начнёте слушать | Тут з’являться ваші хвилини, щойно ви почнете слухати | Your minutes appear here once you start listening
+Покажет, в какое время дня вы слушаете чаще | Покаже, в який час дня ви слухаєте найчастіше | Shows what time of day you listen most
+В {y} году ещё нет прослушиваний. | У {y} році ще немає прослуховувань. | No listening in {y} yet.
+Ваш год в аудиокнигах | Ваш рік в аудіокнижках | Your year in audiobooks
+книг дослушано | книжок дослухано | books finished
+дней со звуком | днів зі звуком | days with listening
+дней подряд — рекорд | днів поспіль — рекорд | best streak
+любимый час | улюблена година | favorite hour
+Любимые авторы | Улюблені автори | Favorite authors
+Самый длинный день — {d}: {x} | Найдовший день — {d}: {x} | Longest day: {d}, {x}
+Сохранить итоги года | Зберегти підсумки року | Save year in review
+нет прослушиваний | немає прослуховувань | no listening
+{a} · {b} за {y} | {a} · {b} за {y} | {a} · {b} in {y}
+срок прошёл | термін минув | overdue
+в день | на день | per day
+до {d} · осталось {x} | до {d} · залишилось {x} | by {d} · {x} left
+Осталось {x} при скорости {r}×. Нужно <b>{d} в день</b> в течение {n}. | Залишилось {x} за швидкості {r}×. Потрібно <b>{d} на день</b> протягом {n}. | {x} left at {r}×. You need <b>{d} a day</b> for {n}.
+Вы обычно слушаете {x} в день — успеваете. | Ви зазвичай слухаєте {x} на день — встигаєте. | You usually listen {x} a day, so you’ll make it.
+Вы обычно слушаете {x} в день — придётся прибавить. | Ви зазвичай слухаєте {x} на день — доведеться додати. | You usually listen {x} a day, so you’ll need to step it up.
+Срок убран | Термін прибрано | Deadline removed
+Цель дня теперь {x} | Мета дня тепер {x} | Daily goal is now {x}
+Время послушать книгу 🎧 | Час послухати книжку 🎧 | Time for your book 🎧
+До цели дня осталось {x} | До мети дня залишилось {x} | {x} left to your daily goal
+{h} ч {m} мин | {h} год {m} хв | {h} h {m} min
+{h} ч | {h} год | {h} h
+{m} мин | {m} хв | {m} min
+Название, автор, чтец, серия… | Назва, автор, читець, серія… | Title, author, narrator, series…
+Добавить | Додати | Add
+Папку с книгами… | Теку з книжками… | Folder with books…
+Файлы (аудио, EPUB, FB2, TXT, ZIP)… | Файли (аудіо, EPUB, FB2, TXT, ZIP)… | Files (audio, EPUB, FB2, TXT, ZIP)…
+По ссылке: YouTube или подкаст… | За посиланням: YouTube чи подкаст… | From a link: YouTube or podcast…
+Из каталога бесплатных книг | З каталогу безкоштовних книжок | From the free books catalog
+Перезапустить и обновить | Перезапустити й оновити | Restart and update
+Позже | Пізніше | Later
+Все | Усі | All
+Слушаю | Слухаю | Listening
+Не начатые | Не початі | Not started
+Прослушанные | Прослухані | Finished
+Тип | Тип | Type
+Все типы | Усі типи | All types
+Аудиокниги | Аудіокнижки | Audiobooks
+Тексты (озвучка) | Тексти (озвучення) | Texts (read aloud)
+Онлайн | Онлайн | Online
+Любая длина | Будь-яка довжина | Any length
+До 3 часов | До 3 годин | Under 3 hours
+3–10 часов | 3–10 годин | 3–10 hours
+Больше 10 часов | Понад 10 годин | Over 10 hours
+Скрыть прослушанные | Приховати прослухані | Hide finished
+Плитки / список | Плитки / список | Grid / list
+«Что послушать?» — случайная непрослушанная книга | «Що послухати?» — випадкова непрослухана книжка | “What to listen to?” A random unfinished book
+Здесь будут ваши книги | Тут будуть ваші книжки | Your books will live here
+Перетащите в окно папку с аудиокнигой, файл EPUB или FB2, ZIP-архив или ссылку на YouTube. | Перетягніть у вікно теку з аудіокнижкою, файл EPUB чи FB2, ZIP-архів або посилання на YouTube. | Drag in a folder with an audiobook, an EPUB or FB2 file, a ZIP archive or a YouTube link.
+Выбрать папку | Вибрати теку | Choose folder
+Бесплатные книги | Безкоштовні книжки | Free books
+Добавить по ссылке | Додати за посиланням | Add from a link
+Бесплатные аудиокниги | Безкоштовні аудіокнижки | Free audiobooks
+Классика в общественном достоянии из LibriVox и Internet Archive. Можно слушать онлайн или скачать. | Класика в суспільному надбанні з LibriVox та Internet Archive. Можна слухати онлайн або завантажити. | Public-domain classics from LibriVox and Internet Archive. Listen online or download.
+Автор или название | Автор або назва | Author or title
+Показать ещё | Показати ще | Show more
+Последние 30 дней | Останні 30 днів | Last 30 days
+В какое время вы слушаете | У який час ви слухаєте | When you listen
+Успею к сроку | Встигну до терміну | On track for a deadline
+меньше | менше | less
+больше | більше | more
+Сохранить картинкой… | Зберегти картинкою… | Save as image…
+Книги, которые вам советовали. Отметьте, кто посоветовал, чтобы потом обсудить. | Книжки, які вам радили. Позначте, хто порадив, щоб потім обговорити. | Books people recommended. Note who did, so you can talk about them later.
+Название * | Назва * | Title *
+Кто посоветовал | Хто порадив | Recommended by
+Заметка | Нотатка | Note
+Записать | Записати | Save
+Свернуть плеер (Esc) | Згорнути плеєр (Esc) | Close player (Esc)
+Скорость (колесо мыши меняет) | Швидкість (коліщатко миші змінює) | Speed (mouse wheel changes it)
+Фоновая атмосфера: дождь, камин, поезд, море, лес | Фонова атмосфера: дощ, камін, потяг, море, ліс | Background ambience: rain, fireplace, train, sea, forest
+Закладка (B) | Закладка (B) | Bookmark (B)
+«Что там было?» — отмотать назад или вернуться к прошлому месту | «Що там було?» — перемотати назад або повернутися до попереднього місця | “What was that?” Go back or return to an earlier spot
+Что было? | Що було? | What was?
+Переслушать последнюю фразу медленнее (R) | Переслухати останню фразу повільніше (R) | Replay the last phrase slower (R)
+Повтор отрезка A–B | Повтор відрізка A–B | Repeat an A–B section
+Повтор | Повтор | Repeat
+Полный экран (F11) | Повний екран (F11) | Full screen (F11)
+Экран | Екран | Screen
+Без звука (M) | Без звуку (M) | Mute (M)
+Папка | Тека | Folder
+Видео | Відео | Video
+Экспорт в Markdown… | Експорт у Markdown… | Export to Markdown…
+Сохранить цитату | Зберегти цитату | Save quote
+Что там было? | Що там було? | What was that?
+Выйти из режима | Вийти з режиму | Exit mode
+Нажмите Esc, чтобы выйти | Натисніть Esc, щоб вийти | Press Esc to exit
+Что умеет Audiora | Що вміє Audiora | What Audiora can do
+Всё в одном месте | Усе в одному місці | Everything in one place
+Найти функцию | Знайти функцію | Find a feature
+Закрыть (Esc) | Закрити (Esc) | Close (Esc)
+Поиск настроек | Пошук налаштувань | Search settings
+Сбросить все настройки… | Скинути всі налаштування… | Reset all settings…
+Выбрать файл… | Вибрати файл… | Choose file…
+Вставить из буфера | Вставити з буфера | Paste from clipboard
+Убрать обложку | Прибрати обкладинку | Remove cover
+Картинку можно перетащить прямо на обложку в библиотеке. | Зображення можна перетягнути просто на обкладинку в бібліотеці. | You can also drop an image right onto a cover in the library.
+Номер в серии | Номер у серії | Number in series
+Полки (через запятую) | Полиці (через кому) | Shelves (comma-separated)
+Текст книги для чтения вместе с аудио: | Текст книжки для читання разом з аудіо: | Book text to read along with the audio:
+Найти обложку и описание в интернете | Знайти обкладинку й опис в інтернеті | Find a cover and description online
+Сохранить | Зберегти | Save
+Удалить запись | Видалити запис | Delete recording
+Что здесь важного? | Що тут важливого? | What’s important here?
+Цитата | Цитата | Quote
+Необязательно | Необов’язково | Optional
+Видео, плейлист или канал YouTube, а также RSS-лента подкаста. | Відео, плейлист чи канал YouTube, а також RSS-стрічка подкасту. | A YouTube video, playlist or channel, or a podcast RSS feed.
+https://www.youtube.com/@канал или https://…/feed.xml | https://www.youtube.com/@канал або https://…/feed.xml | https://www.youtube.com/@channel or https://…/feed.xml
+Весь плейлист | Увесь плейлист | Whole playlist
+Только это видео | Лише це відео | Just this video
+Возможные дубликаты | Можливі дублікати | Possible duplicates
+Слушать онлайн | Слухати онлайн | Listen online
+Скачать | Завантажити | Download
+В «Хочу послушать» | До «Хочу послухати» | To “Want to listen”
+Склеиваю в M4B | Склеюю в M4B | Merging into M4B
+Дослушать к сроку | Дослухати до терміну | Finish by a date
+Хочу дослушать к | Хочу дослухати до | I want to finish by
+Убрать срок | Прибрати термін | Remove deadline
+Ищу паузы в записи… | Шукаю паузи в записі… | Looking for pauses…
+Пауза не короче | Пауза не коротша за | Pause at least
+Глава не короче | Розділ не коротший за | Chapter at least
+Применить | Застосувати | Apply
+Команда, глава или книга… | Команда, розділ або книжка… | Command, chapter or book…
+Отпустите, чтобы добавить | Відпустіть, щоб додати | Drop to add
+Папки, аудио, EPUB, FB2, TXT, ZIP, ссылки | Теки, аудіо, EPUB, FB2, TXT, ZIP, посилання | Folders, audio, EPUB, FB2, TXT, ZIP, links
