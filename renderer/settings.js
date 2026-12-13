@@ -108,6 +108,7 @@ function onSettingChanged(k, v) {
   if (k === 'accentFromCover' && book) applyCoverColor(book);
   if (k === 'pauseOnVoice' || k === 'voiceSensitivity') updateVoiceWatch();
   if (k === 'ytVideo' && book?.kind === 'yt') api.yt.cmd('video', v);
+  if (k === 'ytLowData') api.yt.cmd('lowData', v);
   if ((k === 'goal' || k === 'weekMonday') && view === 'stats') renderStats();
   if (k === 'bedDim') $('#bedOverlay')?.style.setProperty('--dim', v / 100);
   if (k === 'ttsPitch' || k.startsWith('ttsVoice_') || k === 'ttsParaPause' || k === 'ttsTitles') { if (book?.kind === 'text' && !engine.paused) engine.restartSpeech?.(); }
@@ -325,6 +326,7 @@ function actionRow(item, label) {
   if (item.action === 'exportImport') ctrl = `<button class="btn sm" data-act="exportSettings">${esc(t('Экспорт…'))}</button><button class="btn sm" data-act="importSettings">${esc(t('Импорт…'))}</button>`;
   if (item.action === 'duplicates') ctrl = `<button class="btn sm" data-act="duplicates">${esc(t('Найти'))}</button>`;
   if (item.action === 'resetStats') ctrl = `<button class="btn sm danger" data-act="resetStats">${esc(t('Сбросить…'))}</button>`;
+  if (item.action === 'ytAccount') { ctrl = `<span id="ytAccStatus" class="muted"></span><span id="ytAccBtn"></span>`; setTimeout(paintYtAccount); }
   if (item.action === 'ttsHelp') ctrl = `<button class="btn sm" data-act="ttsHelp">${esc(t('Открыть настройки речи Windows'))}</button>`;
   return `<div class="set-row" data-key="${item.key}">${label}<div class="set-ctrl">${ctrl}</div></div>`;
 }
@@ -490,14 +492,43 @@ document.addEventListener('mousedown', (e) => {
 
 /* ---------- actions ---------- */
 
+/* YouTube account: who the player plays as (Premium = no ads) */
+let ytAcc = null;        // { signedIn, premium } once known
+let ytAccBusy = false;
+function paintYtAccount() {
+  const st = $('#ytAccStatus'), box = $('#ytAccBtn');
+  if (!st || !box) return;
+  if (!ytAcc && !ytAccBusy) { refreshYtAccount(); return; }
+  st.textContent = ytAccBusy ? t('Проверяю…')
+    : !ytAcc.signedIn ? t('Вход не выполнен')
+    : ytAcc.premium ? t('Вход выполнен · YouTube Premium, без рекламы')
+    : t('Вход выполнен · Premium не найден, реклама возможна');
+  st.classList.toggle('ok', !!ytAcc?.premium && !ytAccBusy);
+  box.innerHTML = ytAccBusy ? '' : ytAcc?.signedIn
+    ? `<button class="btn sm ghost" data-act="ytSignOut">${esc(t('Выйти'))}</button>`
+    : `<button class="btn sm" data-act="ytSignIn">${esc(t('Войти'))}</button>`;
+}
+async function refreshYtAccount(task) {
+  ytAccBusy = true; paintYtAccount();
+  const r = await (task || api.yt.account());
+  ytAccBusy = false;
+  ytAcc = r && !r.error ? r : { signedIn: false, premium: false };
+  paintYtAccount();
+}
+
 async function runAction(a) {
+  if (a === 'ytSignIn') await refreshYtAccount(api.yt.signIn());
+  if (a === 'ytSignOut') {
+    if (await askConfirm(t('Выйти из аккаунта YouTube?'), t('Плеер снова будет играть без аккаунта, реклама может появиться.'), t('Выйти'), t('Отмена'))) await refreshYtAccount(api.yt.signOut());
+    else paintYtAccount();
+  }
   if (a === 'checkUpdate') {
     renderUpdate({ status: 'checking' });
     api.update.check();
   }
   if (a === 'duplicates') { closeModal('settings'); openDuplicates(); }
   if (a === 'resetStats') {
-    const ok = await api.confirm(t('Сбросить всю статистику?'), t('Время прослушивания, серии дней и итоги года будут удалены. Достижения останутся.'), t('Сбросить'), t('Отмена'));
+    const ok = await askConfirm(t('Сбросить всю статистику?'), t('Время прослушивания, серии дней и итоги года будут удалены. Достижения останутся.'), t('Сбросить'), t('Отмена'), { danger: true });
     if (!ok) return;
     lib.stats = null;
     stats();
@@ -506,7 +537,7 @@ async function runAction(a) {
     toast(t('Статистика сброшена'));
   }
   if (a === 'ttsHelp') {
-    const ok = await api.confirm(t('Как добавить голоса'),
+    const ok = await askConfirm(t('Как добавить голоса'),
       t('Откройте «Параметры Windows» → «Время и язык» → «Речь» → «Добавить голоса» и установите украинский, русский или английский голос. После установки перезапустите Audiora.'),
       t('Открыть параметры'), t('Закрыть'));
     if (ok) api.openExternal('ms-settings:speech');
@@ -542,7 +573,7 @@ async function runAction(a) {
 async function resetSection() {
   const sec = SETTINGS.find((s) => s.id === setSection);
   if (!sec) return;
-  const ok = await api.confirm(t('Вернуть стандартные настройки раздела «{x}»?', { x: t(sec.title) }), '', t('Вернуть'), t('Отмена'));
+  const ok = await askConfirm(t('Вернуть стандартные настройки раздела «{x}»?', { x: t(sec.title) }), '', t('Вернуть'), t('Отмена'));
   if (!ok) return;
   const keys = sec.items.filter((i) => i.type !== 'action' && !['libraryDir', 'watchFolders', 'narratorSpeeds'].includes(i.key)).map((i) => i.key);
   const langChanged = keys.includes('lang') && lib.settings.lang !== undefined && lib.settings.lang !== DEFAULTS.lang;
@@ -554,7 +585,7 @@ async function resetSection() {
   toast(t('Готово'));
 }
 async function resetAll() {
-  const ok = await api.confirm(t('Сбросить все настройки?'), t('Книги, прогресс, закладки и статистика останутся. Папки библиотеки тоже сохранятся.'), t('Сбросить'), t('Отмена'));
+  const ok = await askConfirm(t('Сбросить все настройки?'), t('Книги, прогресс, закладки и статистика останутся. Папки библиотеки тоже сохранятся.'), t('Сбросить'), t('Отмена'), { danger: true });
   if (!ok) return;
   const keep = { libraryDir: S('libraryDir'), watchFolders: S('watchFolders'), volume: lib.settings.volume };
   lib.settings = keep;

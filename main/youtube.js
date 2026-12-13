@@ -29,11 +29,72 @@ function getSession() {
   if (!ytSession) {
     ytSession = session.fromPartition('persist:youtube');
     ytSession.setUserAgent(DESKTOP_UA);
-    // accept the cookie consent automatically (EU), so pages render data
-    ytSession.cookies.set({ url: 'https://www.youtube.com', name: 'SOCS', value: 'CAI', secure: true, sameSite: 'no_restriction' }).catch(() => {});
+    setConsentCookie();
     ytSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   }
   return ytSession;
+}
+
+// accept the cookie consent automatically (EU), so pages render data
+function setConsentCookie() {
+  ytSession.cookies.set({ url: 'https://www.youtube.com', name: 'SOCS', value: 'CAI', secure: true, sameSite: 'no_restriction' }).catch(() => {});
+}
+
+/* ---------- account (YouTube Premium = no ads) ---------- */
+
+// The player plays as whoever is signed in to this session. With a Premium
+// account YouTube itself serves no ads; the app only reports what it sees.
+async function signedIn() {
+  const c = await getSession().cookies.get({ domain: '.youtube.com' });
+  return c.some((x) => x.name === 'SAPISID' || x.name === '__Secure-3PAPISID' || x.name === 'LOGIN_INFO');
+}
+
+const ACCOUNT_SCRIPT = `(() => {
+  const d = window.ytInitialData;
+  if (!d || !d.topbar) return null;
+  const js = JSON.stringify(d.topbar);
+  return { premium: /YOUTUBE_PREMIUM|PREMIUM_LOGO|premium_logo/i.test(js) };
+})()`;
+
+let accountCache = null;
+async function account(fresh) {
+  if (!(await signedIn())) { accountCache = { signedIn: false, premium: false }; return accountCache; }
+  if (accountCache?.signedIn && !fresh) return accountCache;
+  let premium = false;
+  try { premium = !!(await scrape('https://www.youtube.com/?hl=ru', ACCOUNT_SCRIPT, 25000)).premium; } catch { /* unknown → not premium */ }
+  accountCache = { signedIn: true, premium };
+  return accountCache;
+}
+
+// Google's own sign-in page in a normal window of the YouTube session; the
+// password never passes through the app. Closes itself once YouTube opens.
+let signInWin = null;
+function signIn() {
+  if (signInWin && !signInWin.isDestroyed()) { signInWin.focus(); return signInWin.done; }
+  const w = new BrowserWindow({
+    width: 520, height: 720, title: 'YouTube', autoHideMenuBar: true,
+    webPreferences: { session: getSession(), sandbox: true, contextIsolation: true },
+  });
+  signInWin = w;
+  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  w.done = new Promise((resolve) => {
+    const check = async (_e, url) => {
+      if (/^https:\/\/(www|m)\.youtube\.com\//.test(url) && (await signedIn())) { if (!w.isDestroyed()) w.close(); }
+    };
+    w.webContents.on('did-navigate', check);
+    w.on('closed', async () => { signInWin = null; resolve(await account(true)); });
+  });
+  w.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&hl=ru&continue=' + encodeURIComponent('https://www.youtube.com/'), { userAgent: DESKTOP_UA });
+  return w.done;
+}
+
+async function signOut() {
+  const ses = getSession();
+  await ses.clearStorageData();
+  await ses.clearCache();
+  setConsentCookie();
+  accountCache = { signedIn: false, premium: false };
+  return accountCache;
 }
 
 function hiddenWindow() {
@@ -234,6 +295,22 @@ let pollTimer = null;
 let current = null;   // { id, start }
 let send = () => {};
 let videoVisible = false;
+let lowData = true;
+
+// Data saver: YouTube sends picture and sound as separate streams, so the
+// picture can drop to 144p while the sound stays the same. The hidden player
+// window is also kept tiny, so the adaptive player never asks for more.
+// When the video window is shown, normal quality comes back.
+const qualityScript = () => {
+  const q = lowData && !videoVisible ? 'tiny' : 'default';
+  return `(() => { const p = document.getElementById('movie_player'); if (!p) return;
+    try { p.setPlaybackQualityRange && p.setPlaybackQualityRange('${q}', '${q}'); p.setPlaybackQuality && p.setPlaybackQuality('${q}'); } catch (e) {} })()`;
+};
+function applyQuality() {
+  if (!player || player.isDestroyed()) return;
+  if (!videoVisible) player.setContentSize(lowData ? 256 : 960, lowData ? 144 : 540);
+  exec(qualityScript());
+}
 
 const STATE_SCRIPT = `(() => {
   const v = document.querySelector('video');
@@ -252,17 +329,20 @@ function exec(js) {
 function ensurePlayer() {
   if (player && !player.isDestroyed()) return player;
   player = hiddenWindow();
+  if (lowData) player.setContentSize(256, 144);
   player.setTitle('Audiora — YouTube');
   player.setMenuBarVisibility(false);
-  player.on('close', (e) => { if (!player.forceClose) { e.preventDefault(); player.hide(); videoVisible = false; send('yt:video-visible', false); } });
+  player.on('close', (e) => { if (!player.forceClose) { e.preventDefault(); player.hide(); videoVisible = false; applyQuality(); send('yt:video-visible', false); } });
   player.on('closed', () => { player = null; clearInterval(pollTimer); pollTimer = null; });
   return player;
 }
 
 let triedWatch = false;
+let loadSeq = 0;
 async function load(id, start = 0, opts = {}) {
+  const seq = ++loadSeq;
   const w = ensurePlayer();
-  current = { id, start };
+  current = { id, start, rate: opts.rate || 1, volume: opts.volume ?? 1 };
   triedWatch = !!opts.watch;
   const url = opts.watch
     ? `https://www.youtube.com/watch?v=${id}&t=${Math.floor(start)}s`
@@ -270,26 +350,34 @@ async function load(id, start = 0, opts = {}) {
   try {
     await w.loadURL(url, { httpReferrer: REFERRER, userAgent: DESKTOP_UA });
   } catch (e) {
-    send('yt:state', { error: String(e.message || e) });
+    if (seq === loadSeq) send('yt:state', { error: String(e.message || e) });
     return;
   }
   if (!pollTimer) pollTimer = setInterval(poll, 400);
+  // without autoplay the embed has no media until "play" (see command below)
+  if (!opts.autoplay || seq !== loadSeq) return;
   // wait for the <video> element, then apply start position / rate / volume
   for (let i = 0; i < 40; i++) {
+    if (seq !== loadSeq) return; // a newer load took over
     const s = await exec(STATE_SCRIPT);
     if (s && s.ready) break;
     if (s && s.error) break;
     await new Promise((r) => setTimeout(r, 250));
   }
+  if (seq !== loadSeq) return;
   await exec(`(() => { const v = document.querySelector('video'); if (!v) return;
     if (Math.abs(v.currentTime - ${start}) > 2) v.currentTime = ${start};
     v.playbackRate = ${opts.rate || 1}; v.volume = ${opts.volume ?? 1};
     ${opts.autoplay ? 'v.play().catch(() => {});' : 'v.pause();'} })()`);
+  applyQuality();
 }
 
+let pollCount = 0;
 async function poll() {
   const s = await exec(STATE_SCRIPT);
   if (!s) return;
+  // the player may switch quality on its own; re-apply now and then (every ~4 s)
+  if (s.ready && ++pollCount % 10 === 1) exec(qualityScript());
   if (s.error && !triedWatch && current) {
     // some videos forbid embedding – fall back to the regular watch page
     triedWatch = true;
@@ -299,10 +387,20 @@ async function poll() {
   send('yt:state', s);
 }
 
+// An embed opened without autoplay has no media yet: its <video> stays empty
+// until the viewer presses YouTube's own play button, so v.play() does nothing.
+const HAS_MEDIA = `(() => { const v = document.querySelector('video'); return !!(v && v.readyState > 0); })()`;
+
 async function command(op, val) {
   if (op === 'load') return load(val.id, val.start, val);
-  if (op === 'play') return exec(`(() => { const v = document.querySelector('video'); if (v) v.play().catch(() => {}); })()`);
+  if (op === 'play') {
+    if (current && !(await exec(HAS_MEDIA))) return load(current.id, current.start, { autoplay: true, rate: current.rate, volume: current.volume, watch: triedWatch });
+    return exec(`(() => { const v = document.querySelector('video'); if (v) v.play().catch(() => {}); })()`);
+  }
   if (op === 'pause') return exec(`(() => { const v = document.querySelector('video'); if (v) v.pause(); })()`);
+  if (op === 'seek' && current && !(await exec(HAS_MEDIA))) { current.start = Math.max(0, +val || 0); return null; }
+  if (op === 'rate' && current) current.rate = +val || 1;
+  if (op === 'volume' && current) current.volume = Math.max(0, Math.min(1, +val));
   if (op === 'seek') return exec(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${+val || 0}; })()`);
   if (op === 'rate') return exec(`(() => { const v = document.querySelector('video'); if (v) v.playbackRate = ${+val || 1}; })()`);
   if (op === 'volume') return exec(`(() => { const v = document.querySelector('video'); if (v) v.volume = ${Math.max(0, Math.min(1, +val))}; })()`);
@@ -312,10 +410,12 @@ async function command(op, val) {
     player = null;
     return null;
   }
+  if (op === 'lowData') { lowData = !!val; applyQuality(); return null; }
   if (op === 'video') {
     const w = ensurePlayer();
     videoVisible = val ?? !videoVisible;
-    if (videoVisible) { w.show(); w.focus(); } else w.hide();
+    if (videoVisible) { w.setContentSize(960, 540); w.center(); w.show(); w.focus(); } else w.hide();
+    applyQuality();
     send('yt:video-visible', videoVisible);
   }
   return null;
@@ -324,4 +424,4 @@ async function command(op, val) {
 function init(sender) { send = sender; }
 function shutdown() { command('stop'); }
 
-module.exports = { search, info, command, init, parseUrl, shutdown };
+module.exports = { account, signIn, signOut, search, info, command, init, parseUrl, shutdown };

@@ -126,4 +126,27 @@ function closeModal(id) {
   m.hidden = true;
   m.dispatchEvent(new Event('modal-close'));
 }
+// In-app confirmation in the app's own look (instead of a system message box).
+// Resolves true for the main button; Esc, the backdrop or "Cancel" give false.
+function askConfirm(message, detail, yes, no, { danger = false } = {}) {
+  const m = $('#confirmDialog');
+  $('#cfTitle').textContent = message;
+  $('#cfText').textContent = detail || '';
+  $('#cfText').hidden = !detail;
+  const y = $('#cfYes'), n = $('#cfNo');
+  y.textContent = yes || 'OK';
+  n.textContent = no || t('Отмена');
+  y.classList.toggle('danger', danger);
+  y.classList.toggle('primary', !danger);
+  return new Promise((resolve) => {
+    let answer = false;
+    const done = (v) => { answer = v; closeModal('confirmDialog'); };
+    y.onclick = () => done(true);
+    n.onclick = () => done(false);
+    m.onclick = (e) => { if (e.target === m) done(false); };
+    m.addEventListener('modal-close', () => resolve(answer), { once: true });
+    openModal('confirmDialog');
+    setTimeout(() => y.focus(), 30);
+  });
+}
 const anyModalOpen = () => $$('.modal').some((m) => !m.hidden);

@@ -210,6 +210,8 @@ const SETTINGS = [
     { key: 'catalogLang', type: 'select', label: 'Язык каталога по умолчанию', def: 'auto', options: [['auto', 'Как язык интерфейса'], ['', 'Все языки'], ['uk', 'Українська'], ['ru', 'Русский'], ['en', 'English']] },
     { key: 'catalogSource', type: 'select', label: 'Источник каталога', def: 'librivox', options: [['librivox', 'LibriVox'], ['archive', 'Весь Internet Archive'], ['youtube', 'YouTube']] },
     { key: 'ytVideo', type: 'bool', label: 'Показывать окно с видео YouTube', def: false },
+    { key: 'ytAccount', type: 'action', label: 'Аккаунт YouTube', desc: 'Войдите в свой аккаунт, и плеер будет играть от вашего имени. С подпиской YouTube Premium рекламы не будет.', action: 'ytAccount' },
+    { key: 'ytLowData', type: 'bool', label: 'Экономить трафик на YouTube', desc: 'Видео грузится в 144p, звук — в обычном качестве. Пока окно с видео открыто, качество обычное.', def: true },
     { key: 'feedRefresh', type: 'select', label: 'Проверять новые выпуски подкастов и каналов', def: 360, num: true, options: [[0, 'Только вручную'], [60, 'Каждый час'], [360, 'Каждые 6 часов'], [1440, 'Раз в день']] },
   ] },
 
@@ -248,7 +250,7 @@ const SETTINGS_GROUPS = {
   library: [['Папки', ['watchFolders', 'watch', 'libraryDir']], ['Отображение', ['defaultView', 'sort', 'hideFinished']], ['Обслуживание', ['autoCovers', 'duplicates']]],
   stats: [['Цель дня', ['goal', 'goalReminder', 'goalReminderAt']], ['Календарь', ['weekMonday']], ['Данные', ['resetStats']]],
   tts: [['Голоса', ['ttsVoice_uk', 'ttsVoice_ru', 'ttsVoice_en', 'ttsVoice_other', 'ttsHelp']], ['Чтение', ['ttsTitles', 'ttsParaPause', 'ttsPitch']]],
-  online: [['Каталог', ['catalogLang', 'catalogSource']], ['YouTube и подкасты', ['feedRefresh', 'ytVideo']]],
+  online: [['Каталог', ['catalogLang', 'catalogSource']], ['YouTube и подкасты', ['feedRefresh', 'ytAccount', 'ytVideo', 'ytLowData']]],
   keys: [['Клавиатура', ['keymap']], ['Колесо мыши', ['wheelVolume', 'wheelSpeed', 'wheelSeek']]],
 };
 /* groups that start folded under «Дополнительно» */

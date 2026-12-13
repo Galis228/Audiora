@@ -53,7 +53,7 @@ function buildTrayMenu() {
   items.push({ label: S('show', 'Показать Audiora'), click: showMain });
   items.push({ type: 'separator' });
   items.push({ label: S('quit', 'Выход'), click: () => { app.isQuitting = true; app.quit(); } });
-  tray.setContextMenu(Menu.buildFromTemplate(items));
+  if (!POPUP) tray.setContextMenu(Menu.buildFromTemplate(items));
   tray.setToolTip(state.hasBook ? `Audiora — ${truncate(state.title, 60)}` : 'Audiora');
 }
 
@@ -61,9 +61,70 @@ const truncate = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s ||
 
 function createTray() {
   tray = new Tray(icon('tray.png'));
-  tray.on('click', () => (main && main.isVisible() && main.isFocused() ? main.hide() : showMain()));
+  tray.on('click', () => { hideTrayPopup(); (main && main.isVisible() && main.isFocused() ? main.hide() : showMain()); });
+  // Windows and macOS: our own themed popup on right-click; Linux trays only
+  // support a native menu, so it keeps that.
+  if (POPUP) tray.on('right-click', () => showTrayPopup());
   buildTrayMenu();
 }
+
+/* ---------- tray popup ---------- */
+
+const POPUP = process.platform === 'win32' || process.platform === 'darwin';
+const POPUP_W = 320;
+let popup = null;
+let popupH = 380;
+let popupShownAt = 0;
+
+function popupState() {
+  return { ...state, miniVisible: !!(mini && !mini.isDestroyed() && mini.isVisible()), strings: { ...state.strings, ...strings } };
+}
+function sendPopupState() {
+  if (popup && !popup.isDestroyed()) popup.webContents.send('tray:state', popupState());
+}
+
+function createPopup() {
+  popup = new BrowserWindow({
+    width: POPUP_W, height: popupH, show: false, frame: false, resizable: false, movable: false,
+    alwaysOnTop: true, skipTaskbar: true, transparent: true, backgroundColor: '#00000000', hasShadow: true,
+    maximizable: false, minimizable: false, fullscreenable: false,
+    webPreferences: { preload: path.join(ROOT, 'preload-tray.js'), contextIsolation: true, sandbox: true },
+  });
+  popup.loadFile(path.join(ROOT, 'renderer', 'tray.html'));
+  popup.webContents.on('did-finish-load', sendPopupState);
+  popup.on('blur', () => { if (Date.now() - popupShownAt > 150) hideTrayPopup(); });
+  popup.on('closed', () => { popup = null; });
+}
+
+function placePopup() {
+  const b = tray.getBounds();
+  const cursor = screen.getCursorScreenPoint();
+  const anchor = b.width ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : cursor;
+  const { workArea: wa } = screen.getDisplayNearestPoint(anchor);
+  const m = 8;
+  const clampX = (x) => Math.round(Math.min(Math.max(x, wa.x + m), wa.x + wa.width - POPUP_W - m));
+  const clampY = (y) => Math.round(Math.min(Math.max(y, wa.y + m), wa.y + wa.height - popupH - m));
+  let x, y;
+  if (anchor.y >= wa.y + wa.height) { x = clampX(anchor.x - POPUP_W / 2); y = wa.y + wa.height - popupH - m; } // taskbar at the bottom
+  else if (anchor.y <= wa.y) { x = clampX(anchor.x - POPUP_W / 2); y = wa.y + m; } // at the top
+  else if (anchor.x <= wa.x) { x = wa.x + m; y = clampY(anchor.y - popupH / 2); } // on the left
+  else if (anchor.x >= wa.x + wa.width) { x = wa.x + wa.width - POPUP_W - m; y = clampY(anchor.y - popupH / 2); } // on the right
+  else { x = clampX(cursor.x - POPUP_W / 2); y = clampY(cursor.y - popupH - m); }
+  popup.setBounds({ x, y: Math.round(y), width: POPUP_W, height: popupH });
+}
+
+function showTrayPopup() {
+  if (!popup || popup.isDestroyed()) createPopup();
+  if (popup.isVisible()) { hideTrayPopup(); return; }
+  cmd('state'); // ask the player for a fresh position / chapter
+  sendPopupState();
+  placePopup();
+  popupShownAt = Date.now();
+  popup.show();
+  popup.focus();
+  popup.webContents.send('tray:show');
+}
+function hideTrayPopup() { if (popup && !popup.isDestroyed() && popup.isVisible()) popup.hide(); }
 
 /* ---------- taskbar ---------- */
 
@@ -98,7 +159,7 @@ function createMini() {
     webPreferences: { preload: path.join(ROOT, 'preload-mini.js'), contextIsolation: true, sandbox: true },
   });
   mini.loadFile(path.join(ROOT, 'renderer', 'mini.html'));
-  mini.on('closed', () => { mini = null; buildTrayMenu(); });
+  mini.on('closed', () => { mini = null; buildTrayMenu(); sendPopupState(); });
   mini.webContents.on('did-finish-load', () => mini?.webContents.send('mini:state', state));
 }
 
@@ -107,6 +168,7 @@ function toggleMini(force) {
   const show = force ?? !mini.isVisible();
   if (show) { mini.showInactive(); mini.webContents.send('mini:state', state); } else mini.hide();
   buildTrayMenu();
+  sendPopupState();
 }
 
 /* ---------- calls (microphone used by another app) ---------- */
@@ -147,6 +209,7 @@ function init(mainWindow) {
   main.on('closed', () => {
     main = null;
     if (mini && !mini.isDestroyed()) mini.destroy();
+    if (popup && !popup.isDestroyed()) popup.destroy();
     if (tray) { tray.destroy(); tray = null; }
     clearInterval(callTimer); callTimer = null;
     app.quit();
@@ -166,6 +229,21 @@ function init(mainWindow) {
     updateTaskbar();
     updateCallWatch();
     if (mini && mini.isVisible()) mini.webContents.send('mini:state', s);
+    if (popup && !popup.isDestroyed() && popup.isVisible()) sendPopupState();
+  });
+  ipcMain.on('tray:cmd', (_e, c, arg) => {
+    if (c === 'hide') { hideTrayPopup(); return; }
+    if (c === 'show') { hideTrayPopup(); showMain(); return; }
+    if (c === 'mini') { toggleMini(); return; }
+    if (c === 'quit') { hideTrayPopup(); app.isQuitting = true; app.quit(); return; }
+    if (c === 'openBook') hideTrayPopup();
+    cmd(c, arg);
+  });
+  ipcMain.on('tray:size', (_e, h) => {
+    const nh = Math.max(120, Math.min(640, Math.round(Number(h) || 0)));
+    if (!popup || popup.isDestroyed() || nh === popupH) return;
+    popupH = nh;
+    if (popup.isVisible()) placePopup(); else popup.setSize(POPUP_W, popupH);
   });
   ipcMain.on('shell:settings', (_e, s) => { settings = { ...settings, ...s }; updateCallWatch(); });
   ipcMain.on('shell:strings', (_e, s) => { strings = s || {}; lastThumb = ''; buildTrayMenu(); updateTaskbar(); });

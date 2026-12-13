@@ -38,6 +38,7 @@
       "main/**",
       "preload.js",
       "preload-mini.js",
+      "preload-tray.js",
       "renderer/**",
       "assets/**",
       "build/icon.png",

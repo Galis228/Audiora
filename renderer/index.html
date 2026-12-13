@@ -559,6 +559,17 @@
 
   <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
 
+  <div class="modal" id="confirmDialog" hidden>
+    <div class="dialog small confirm" role="alertdialog" aria-labelledby="cfTitle" aria-describedby="cfText">
+      <h2 id="cfTitle"></h2>
+      <p class="muted" id="cfText"></p>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="cfNo"></button>
+        <button class="btn primary" id="cfYes" autofocus></button>
+      </div>
+    </div>
+  </div>
+
   <script src="util.js"></script>
   <script src="i18n.js"></script>
   <script src="i18n-dict.js"></script>

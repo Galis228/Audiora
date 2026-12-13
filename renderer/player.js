@@ -811,6 +811,7 @@ api.onPlayerCmd((c, arg) => {
   if (c === 'fwd') skip(S('fwd'));
   if (c === 'prev') prevChapter();
   if (c === 'next') nextChapter();
+  if (c === 'state') sendState(true);
   if (c === 'openBook') { const b = lib.books.find((x) => x.id === arg); if (b) openBook(b, true); }
   if (c === 'lock') autoPause('lock');
   if (c === 'call') {
@@ -1143,7 +1144,7 @@ function sendState(force) {
   const tm = book ? curTime() : 0;
   const ci = book ? chapterIndexAt(tm) : 0;
   const ch = chapters[ci];
-  const recent = lib.books.filter((b) => b.lastPlayed && b !== book).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 6).map((b) => ({ id: b.id, title: b.title }));
+  const recent = lib.books.filter((b) => b.lastPlayed && b !== book).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 6).map((b) => ({ id: b.id, title: b.title, author: b.author || '' }));
   api.sendState({
     hasBook: !!book,
     playing: !!book && !engine.paused,

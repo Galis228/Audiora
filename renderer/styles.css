@@ -721,6 +721,14 @@ input.seek::-webkit-slider-thumb { margin-top: -4.5px; }
 .dialog label:not(.search) { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 0.9em; }
 .dialog label input, .dialog label textarea { color: var(--text); font-size: 1.1em; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+/* confirmation: the question in the serif title, a destructive action in solid red */
+#confirmDialog { z-index: 85; } /* above every other dialog */
+#ytAccStatus.ok { color: var(--accent); }
+.dialog.confirm h2 { font-size: 19px; overflow-wrap: anywhere; }
+.dialog.confirm p { line-height: 1.5; }
+.dialog.confirm .dlg-actions { margin-top: 10px; }
+.dialog.confirm .btn.danger { background: #d9534f; color: #fff; border-color: transparent; }
+.dialog.confirm .btn.danger:hover:not(:disabled) { background: #e0625e; }
 .url-status { color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 20px; }
 .url-choice { display: flex; gap: 8px; }
 .pause-sum { margin: 14px 0 8px; color: var(--muted); }

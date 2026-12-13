@@ -255,7 +255,7 @@ document.addEventListener('mousedown', (e) => {
 window.addEventListener('blur', () => { $('#ctx').hidden = true; });
 
 async function removeBook(b) {
-  if (S('confirmRemove') && !(await api.confirm(t('Удалить «{x}» из библиотеки?', { x: b.title }), t('Файлы на диске останутся на месте, будут удалены только прогресс и закладки.'), t('Удалить'), t('Отмена')))) return;
+  if (S('confirmRemove') && !(await askConfirm(t('Удалить «{x}» из библиотеки?', { x: b.title }), t('Файлы на диске останутся на месте, будут удалены только прогресс и закладки.'), t('Удалить'), t('Отмена'), { danger: true }))) return;
   if (book === b) closeBook();
   lib.books = lib.books.filter((x) => x !== b);
   lib.queue = lib.queue.filter((id) => id !== b.id);

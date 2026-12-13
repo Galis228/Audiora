@@ -293,6 +293,7 @@ const YT = {
     this.loadedFor = null;
     this.st = { t: time || 0, d: track.duration || 0, paused: !autoplay };
     this.at = performance.now();
+    api.yt.cmd('lowData', S('ytLowData'));
     api.yt.cmd('load', { id: track.yt, start: time || 0, autoplay: !!autoplay, rate: this.rate, volume: this.volume });
     if (S('ytVideo')) api.yt.cmd('video', true);
   },
