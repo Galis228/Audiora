@@ -658,7 +658,13 @@ function savePosition() {
   book.position.time = engine.time || book.position.time;
   persist();
 }
-window.addEventListener('beforeunload', () => { savePosition(); statsPlayStopped(); persist(true); });
+window.addEventListener('beforeunload', () => {
+  savePosition();
+  statsPlayStopped();
+  persist(true);
+  try { api.yt.cmd('stop'); } catch { /* ignore */ }
+  try { speechSynthesis.cancel(); } catch { /* ignore */ }
+});
 
 /* ================= speed & volume ================= */
 

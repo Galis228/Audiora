@@ -75,7 +75,7 @@ function shellSettings() {
 function onSettingChanged(k, v) {
   if (k === 'lang') {
     persist(true);
-    location.reload();
+    api.reload();
     return;
   }
   if (LOOK_KEYS.has(k)) applyAppearance();
@@ -474,7 +474,7 @@ async function runAction(a) {
       }
       persist(true);
       toast(t('Импортировано настроек: {n}', { n }));
-      location.reload();
+      api.reload();
     } catch (e) { toast(t('Не удалось импортировать: {x}', { x: e.message })); }
   }
 }
@@ -489,7 +489,7 @@ async function resetSection() {
   const keys = sec.items.filter((i) => i.type !== 'action' && !['libraryDir', 'watchFolders', 'narratorSpeeds'].includes(i.key)).map((i) => i.key);
   const langChanged = keys.includes('lang') && lib.settings.lang !== undefined && lib.settings.lang !== DEFAULTS.lang;
   for (const k of keys) delete lib.settings[k];
-  if (langChanged) { persist(true); location.reload(); return; }
+  if (langChanged) { persist(true); api.reload(); return; }
   persist();
   for (const k of keys) onSettingChanged(k, S(k));
   renderSettingsBody(true);
@@ -501,5 +501,5 @@ async function resetAll() {
   const keep = { libraryDir: S('libraryDir'), watchFolders: S('watchFolders'), volume: lib.settings.volume };
   lib.settings = keep;
   persist(true);
-  location.reload();
+  api.reload();
 }

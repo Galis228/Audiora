@@ -107,6 +107,8 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+  ipcMain.removeHandler('app:reload');
+  ipcMain.handle('app:reload', () => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); });
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F12' && (!app.isPackaged || input.control)) win.webContents.toggleDevTools();
   });

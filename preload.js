@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   locale: () => ipcRenderer.invoke('app:locale'),
   defaultLibraryDir: () => ipcRenderer.invoke('app:default-library-dir'),
   version: () => ipcRenderer.invoke('app:version'),
+  reload: () => ipcRenderer.invoke('app:reload'),
   setZoom: (f) => webFrame.setZoomFactor(f),
   getZoom: () => webFrame.getZoomFactor(),
   systemIdle: () => ipcRenderer.invoke('system:idle'),

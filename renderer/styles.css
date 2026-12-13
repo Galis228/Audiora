@@ -634,7 +634,7 @@ input.seek::-webkit-slider-thumb { margin-top: -4.5px; }
 }
 @keyframes fade { from { opacity: 0; } }
 .bed-inner { text-align: center; color: #d9cfbd; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-#bedCover { width: 180px; opacity: 0.55; filter: saturate(0.6); margin-bottom: 8px; }
+#bedCover { width: 180px; filter: brightness(0.6) saturate(0.6); margin-bottom: 8px; }
 #bedTitle { font: 500 20px var(--serif); opacity: 0.8; }
 #bedSleep { font: 600 46px var(--serif); color: color-mix(in srgb, var(--a) 70%, #000); font-variant-numeric: tabular-nums; min-height: 56px; }
 .bed-ctl { display: flex; align-items: center; gap: 26px; margin-top: 10px; }
@@ -662,7 +662,8 @@ input.seek::-webkit-slider-thumb { margin-top: -4.5px; }
 .dialog.small { width: min(460px, 100%); }
 .dialog h2 { font: 600 21px / 1.25 var(--serif); }
 .dialog label.search { flex-direction: row; color: inherit; font-size: inherit; }
-.dialog label:not(.search) { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 0.9em; }
+.dialog label input, .dialog label textarea { width: 100%; min-width: 0; }
+.dialog label:not(.search) { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 0.9em; }
 .dialog label input, .dialog label textarea { color: var(--text); font-size: 1.1em; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .url-status { color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 20px; }
@@ -677,8 +678,8 @@ input.seek::-webkit-slider-thumb { margin-top: -4.5px; }
 .ed-cover .btn { justify-content: center; }
 .ed-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ed-fields > .btn { align-self: flex-start; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.three { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.three { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .ed-text { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9em; }
 #edResults { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
 .res { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 10px; border-radius: 10px; background: var(--raised); }
