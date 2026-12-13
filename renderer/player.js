@@ -544,14 +544,14 @@ function stopVoice(discard = false) {
   renderVoice();
 }
 // Esc or any other way of closing the dialog must not leave the mic on
-new MutationObserver(() => { if ($('#bmDialog').hidden && voice.rec) stopVoice(true); }).observe($('#bmDialog'), { attributes: true, attributeFilter: ['hidden'] });
+$('#bmDialog').addEventListener('modal-close', () => { if (voice.rec) stopVoice(true); });
 // drop recordings that no bookmark references any more (removed books, edited bookmarks)
 setTimeout(() => lib.books.length && api.voiceGc(lib.books.flatMap((b) => (b.bookmarks || []).map((x) => x.voice).filter(Boolean))).catch(() => {}), 8000);
 $('#voiceBtn').addEventListener('click', () => (voice.rec ? stopVoice() : startVoice()));
 $('#voiceDrop').addEventListener('click', () => { voice.blob = null; if (voice.file) voice.dropOld = true; renderVoice(); });
 $('#voicePlay').addEventListener('click', () => {
   if (voice.blob) playVoiceUrl(URL.createObjectURL(voice.blob), true);
-  else if (voice.file) playVoiceUrl(`media://local/${encodeURIComponent(voice.file)}`);
+  else if (voice.file) playVoiceUrl(mediaUrl({ path: voice.file }));
 });
 let voicePlayer = null;
 let voiceResumeBook = false;
@@ -650,7 +650,7 @@ $('#bookmarkList').addEventListener('click', (e) => {
   if (vb) {
     const bm = book.bookmarks[+vb.dataset.voice];
     if (vb.classList.contains('playing')) { stopVoicePlayback(); return; }
-    if (bm?.voice) { playVoiceUrl(`media://local/${encodeURIComponent(bm.voice)}`); vb.classList.add('playing'); }
+    if (bm?.voice) { playVoiceUrl(mediaUrl({ path: bm.voice })); vb.classList.add('playing'); }
     return;
   }
   const del = e.target.closest('[data-del]');
@@ -815,7 +815,6 @@ api.onPlayerCmd((c, arg) => {
     if (arg && S('pauseOnCall')) autoPause('call');
     if (!arg && S('resumeAfterCall')) autoResume('call');
   }
-  if (c === 'miniVisible') miniVisible = arg;
 });
 
 // headphones unplugged: an output device disappeared while playing
@@ -895,7 +894,7 @@ document.addEventListener('keydown', (e) => {
   const typing = e.target.matches('input[type=text], input[type=search], input:not([type]), textarea, select, [contenteditable]');
   if (e.key === 'Escape') {
     if (!$('#palette').hidden) { closeModal('palette'); return; }
-    if (anyModalOpen()) { $$('.modal').forEach((m) => { if (!m.hidden && !m.dataset.sticky) m.hidden = true; }); return; }
+    if (anyModalOpen()) { $$('.modal').forEach((m) => { if (!m.hidden && !m.dataset.sticky) closeModal(m.id); }); return; }
     if (typing) { e.target.blur(); return; }
     if (!$$('.popover').every((p) => p.hidden)) { closePops(); return; }
     if (bedtime) { setBedtime(false); return; }
@@ -1130,7 +1129,6 @@ if ('mediaSession' in navigator) {
   ms.setActionHandler('nexttrack', nextChapter);
 }
 
-let miniVisible = false;
 let lastStateSent = 0;
 let stateTimer = null;
 function sendState(force) {
@@ -1337,11 +1335,14 @@ function renderAbout() {
 
 /* ================= forecast ================= */
 
+let paceCache = { key: '', perDay: 0 };
 function forecastFinish(b) {
   if (!lib.stats || b.finished) return '';
-  const days = Object.entries(lib.stats.days || {}).filter(([k]) => Date.now() - new Date(k).getTime() < 14 * 864e5);
-  const content = days.reduce((s, [, d]) => s + (d.content || d.sec || 0), 0);
-  const perDay = content / 14;
+  if (paceCache.key !== dayKey()) {
+    const days = Object.entries(lib.stats.days || {}).filter(([k]) => Date.now() - new Date(k).getTime() < 14 * 864e5);
+    paceCache = { key: dayKey(), perDay: days.reduce((s, [, d]) => s + (d.content || d.sec || 0), 0) / 14 };
+  }
+  const perDay = paceCache.perDay;
   if (perDay < 300) return '';
   const left = b.duration - curTime();
   const n = Math.ceil(left / perDay);

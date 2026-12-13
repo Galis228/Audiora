@@ -107,7 +107,6 @@ function toggleMini(force) {
   const show = force ?? !mini.isVisible();
   if (show) { mini.showInactive(); mini.webContents.send('mini:state', state); } else mini.hide();
   buildTrayMenu();
-  cmd('miniVisible', show);
 }
 
 /* ---------- calls (microphone used by another app) ---------- */

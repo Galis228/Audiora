@@ -49,11 +49,7 @@ $('#edSave').addEventListener('click', () => {
   closeModal('editor');
   persist();
   if (book === b) {
-    paintCover($('#pCover'), b); paintCover($('#barCover'), b);
-    $('#pTitle').textContent = b.title; $('#barTitle').textContent = b.title;
-    $('#pAuthor').textContent = [b.author, b.narrator && t('читает {x}', { x: b.narrator })].filter(Boolean).join(' · ');
-    $('#playerBg').style.backgroundImage = b.cover ? cssUrl(b.cover) : '';
-    applyCoverColor(b);
+    paintNowPlaying(b);
     renderAbout();
     updateMediaSession();
   }
@@ -69,7 +65,7 @@ async function setCoverFrom(b, fn, { inEditor = false } = {}) {
   b.cover = r;
   (b.edited ||= {}).cover = true;
   persist();
-  if (book === b) { paintCover($('#pCover'), b); paintCover($('#barCover'), b); $('#playerBg').style.backgroundImage = cssUrl(r); applyCoverColor(b); }
+  if (book === b) paintNowPlaying(b);
   renderAll();
   toast(t('Обложка обновлена'));
 }
@@ -294,7 +290,7 @@ async function addFromUrl(url, skipChoice) {
 async function localizeCover(b) {
   if (!b.cover || !/^https?:/.test(b.cover)) return;
   const r = await api.cover.fromUrl(b.id, b.cover);
-  if (r && !r.error) { b.cover = r; persist(); renderAll(); if (book === b) { paintCover($('#pCover'), b); paintCover($('#barCover'), b); applyCoverColor(b); } }
+  if (r && !r.error) { b.cover = r; persist(); renderAll(); if (book === b) paintNowPlaying(b); }
 }
 
 function hashId(s) {

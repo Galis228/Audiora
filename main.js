@@ -8,7 +8,7 @@ const { autoUpdater } = require('electron-updater');
 
 const mediaProtocol = require('./main/media-protocol');
 const shellIntegration = require('./main/shell-integration');
-const { scanPaths, isAudio, AUDIO_EXT } = require('./main/scan');
+const { scanPaths, AUDIO_EXT } = require('./main/scan');
 const services = require('./main/services');
 
 mediaProtocol.registerSchemes();
@@ -27,7 +27,7 @@ function writeLibraryNow() {
   fs.mkdirSync(dataDir(), { recursive: true });
   fs.writeFileSync(tmp, JSON.stringify(pendingData));
   // keep one previous copy in case something goes wrong
-  try { if (fs.existsSync(libFile())) fs.copyFileSync(libFile(), libFile() + '.bak'); } catch { /* ignore */ }
+  try { fs.renameSync(libFile(), libFile() + '.bak'); } catch { /* first save */ }
   fs.renameSync(tmp, libFile());
   pendingData = null;
 }
@@ -107,8 +107,6 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
-  ipcMain.removeHandler('app:reload');
-  ipcMain.handle('app:reload', () => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); });
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F12' && (!app.isPackaged || input.control)) win.webContents.toggleDevTools();
   });
@@ -131,8 +129,9 @@ if (!app.requestSingleInstanceLock()) {
     mediaProtocol.handleProtocol();
 
     // microphone (optional "pause when someone talks") and output device list
-    session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(['media', 'speaker-selection', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'].includes(perm)));
-    session.defaultSession.setPermissionCheckHandler((_wc, perm) => ['media', 'speaker-selection', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'].includes(perm));
+    const allowed = new Set(['media', 'speaker-selection', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']);
+    session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed.has(perm)));
+    session.defaultSession.setPermissionCheckHandler((_wc, perm) => allowed.has(perm));
 
     ipcMain.handle('library:load', async () => {
       for (const f of [libFile(), libFile() + '.bak']) {
@@ -159,7 +158,7 @@ if (!app.requestSingleInstanceLock()) {
         title,
         properties: ['openFile', 'multiSelections'],
         filters: [
-          { name: filterName, extensions: [...AUDIO_EXT, '.epub', '.fb2', '.txt', '.zip'].map((e) => e.slice(1)) },
+          { name: filterName, extensions: [...OPENABLE].map((e) => e.slice(1)) },
         ],
       });
       return r.canceled ? [] : r.filePaths;
@@ -224,6 +223,7 @@ if (!app.requestSingleInstanceLock()) {
       return r.filePath;
     });
     ipcMain.on('win:fullscreen', (_e, v) => { if (win) win.setFullScreen(v === undefined ? !win.isFullScreen() : !!v); });
+    ipcMain.handle('app:reload', () => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); });
     ipcMain.handle('app:locale', () => app.getPreferredSystemLanguages?.()[0] || app.getLocale());
     ipcMain.handle('app:default-library-dir', () => path.join(app.getPath('music'), 'Audiora'));
 
@@ -238,4 +238,3 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => app.quit());
 }
 
-module.exports = { isAudio };

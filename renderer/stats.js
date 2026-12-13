@@ -49,8 +49,8 @@ function statsTick() {
   if (book.kind === 'text') s.flags.tts = true;
   if (book.kind === 'yt') s.flags.yt = true;
   if (book.kind === 'podcast') s.flags.podcast = true;
-  const goal = effectiveGoal() * 60;
-  if (goal && !d.goalDone && d.sec >= goal) {
+  const goal = d.goalDone ? 0 : effectiveGoal() * 60;
+  if (goal && d.sec >= goal) {
     d.goalDone = true;
     celebrate(t('Цель дня выполнена! 🎯'));
     notify(t('Цель дня выполнена'), t('Вы послушали {x} сегодня', { x: fmtLong(d.sec) }));
@@ -162,18 +162,21 @@ function achievementContext() {
   };
 }
 function checkAchievements(quiet) {
-  const c = achievementContext();
-  for (const [id, icon, title] of ACH) {
+  let c = null;
+  let changed = false;
+  for (const def of ACH) {
+    const [id, icon, title] = def;
     if (lib.achievements[id]) continue;
-    const def = ACH.find((a) => a[0] === id);
+    c ||= achievementContext();
     if (def[4](c)) {
       lib.achievements[id] = Date.now();
+      changed = true;
       if (quiet) continue;
       celebrate(`${icon} ${t('Достижение: {x}', { x: t(title) })}`);
       notify(t('Новое достижение'), `${icon} ${t(title)}`);
     }
   }
-  persistSoon();
+  if (changed) persistSoon();
 }
 
 /* ================= stats view ================= */

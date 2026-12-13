@@ -347,6 +347,16 @@ function normalizeBook(b) {
   b.addedAt ||= Date.now();
   return b;
 }
+/* cover, title and colours of the book shown in the player and the bottom bar */
+function paintNowPlaying(b) {
+  paintCover($('#barCover'), b);
+  paintCover($('#pCover'), b);
+  $('#playerBg').style.backgroundImage = b.cover ? cssUrl(b.cover) : '';
+  $('#pTitle').textContent = $('#barTitle').textContent = b.title;
+  $('#pAuthor').textContent = [b.author, b.narrator && t('читает {x}', { x: b.narrator })].filter(Boolean).join(' · ');
+  applyCoverColor(b);
+}
+
 function mergeBook(old, nb) {
   const curPath = old.tracks[old.position.track]?.path;
   const keep = {
@@ -463,14 +473,8 @@ function openBook(b, autoplay) {
   loadTrack(b.position.track, b.position.time, autoplay);
   $('#bar').hidden = false;
   document.body.classList.add('has-book');
-  paintCover($('#barCover'), b);
-  paintCover($('#pCover'), b);
-  $('#playerBg').style.backgroundImage = b.cover ? cssUrl(b.cover) : '';
-  $('#pTitle').textContent = b.title;
-  $('#pAuthor').textContent = [b.author, b.narrator && t('читает {x}', { x: b.narrator })].filter(Boolean).join(' · ');
-  $('#barTitle').textContent = b.title;
   document.body.dataset.kind = b.kind || 'audio';
-  applyCoverColor(b);
+  paintNowPlaying(b);
   renderChapters();
   renderBookmarks();
   renderSideTabs();
@@ -535,7 +539,6 @@ onMedia('error', (e) => {
   toast(book.kind === 'yt' ? t('YouTube: {x}', { x: m }) : t('Не удаётся воспроизвести: {x}', { x: m }));
 });
 
-let lastPlayAt = 0;
 function play() {
   if (!book) return;
   if (book.finished || (bookProgress(book) >= 0.999 && engine.paused)) { book.finished = false; seekBook(0); }
@@ -543,7 +546,6 @@ function play() {
   const rw = pauseLen > 3600e3 ? S('rewindAfterLong') : pauseLen > 3000 ? S('rewindAfterPause') : 0;
   if (rw) seekBook(Math.max(0, curTime() - rw));
   maybeAutoSleep();
-  lastPlayAt = Date.now();
   engine.play();
 }
 function pause() { engine.pause(); }

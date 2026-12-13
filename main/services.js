@@ -76,6 +76,7 @@ async function importZip(zipPath, libraryDir) {
 
 /* ---------- folder watching ---------- */
 
+const WATCH_EXT = new Set([...scan.AUDIO_EXT, '.epub', '.fb2', '.txt', '.jpg', '.jpeg', '.png']);
 const watchers = new Map();
 const watchTimers = new Map();
 function setWatched(roots) {
@@ -87,7 +88,8 @@ function setWatched(roots) {
     if (watchers.has(root)) continue;
     try {
       const w = fs.watch(root, { recursive: true }, (_ev, file) => {
-        if (file && !/\.(mp3|m4a|m4b|aac|ogg|oga|opus|flac|wav|wma|webm|mka|epub|fb2|txt|jpe?g|png)$/i.test(file) && path.extname(file)) return;
+        const ext = path.extname(file || '').toLowerCase();
+        if (ext && !WATCH_EXT.has(ext)) return;
         clearTimeout(watchTimers.get(root));
         watchTimers.set(root, setTimeout(() => { watchTimers.delete(root); send('watch:changed', root); }, 4000));
       });
@@ -99,19 +101,18 @@ function setWatched(roots) {
 
 /* ---------- text books ---------- */
 
-const textCache = new Map(); // id -> {at, data}  (small LRU)
+const textCache = new Map(); // id -> data (small LRU)
 const textsDir = () => path.join(app.getPath('userData'), 'texts');
 async function getText(id, file) {
   if (textCache.has(id)) return textCache.get(id);
   const cacheFile = path.join(textsDir(), id + '.json');
+  const st = await fsp.stat(file);
   let data = null;
   try {
-    const st = await fsp.stat(file);
     const cached = JSON.parse(await fsp.readFile(cacheFile, 'utf8'));
     if (cached.mtime === st.mtimeMs) data = cached;
   } catch { /* no cache */ }
   if (!data) {
-    const st = await fsp.stat(file);
     const b = await textbooks.parseTextBook(file);
     data = { mtime: st.mtimeMs, title: b.title, author: b.author, language: b.language, description: b.description, chapters: b.chapters };
     await fsp.mkdir(textsDir(), { recursive: true });

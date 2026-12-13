@@ -106,7 +106,8 @@ function initMotion() {
     if (b) tapAnim(b);
   });
   addEventListener('resize', () => moveNavInk(true));
-  new MutationObserver(() => moveNavInk(true)).observe($('#nav'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  const origApply = applyAppearance;
+  applyAppearance = function () { origApply.apply(this, arguments); moveNavInk(true); };
   document.fonts?.ready.then(() => moveNavInk(true));
   moveNavInk(true);
 }

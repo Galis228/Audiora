@@ -120,5 +120,10 @@ function openModal(id) {
   const first = m.querySelector('[autofocus], input:not([type=checkbox]):not([type=range]), textarea');
   if (first) setTimeout(() => first.focus(), 30);
 }
-function closeModal(id) { $('#' + id).hidden = true; }
+function closeModal(id) {
+  const m = $('#' + id);
+  if (m.hidden) return;
+  m.hidden = true;
+  m.dispatchEvent(new Event('modal-close'));
+}
 const anyModalOpen = () => $$('.modal').some((m) => !m.hidden);
