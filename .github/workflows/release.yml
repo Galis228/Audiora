@@ -46,6 +46,16 @@ jobs:
       - run: npm ci
         if: steps.ver.outputs.skip != 'true'
 
+      - name: Create tag
+        if: steps.ver.outputs.skip != 'true'
+        shell: bash
+        run: |
+          tag="${{ steps.ver.outputs.tag }}"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            git tag "$tag"
+            git push origin "$tag"
+          fi
+
       - name: Build and publish
         if: steps.ver.outputs.skip != 'true'
         run: npx electron-builder --win nsis --publish always
