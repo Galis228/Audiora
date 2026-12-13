@@ -28,23 +28,36 @@ const text = (v) => (v == null ? '' : typeof v === 'object' ? String(v['#text'] 
 
 /* ---------- Internet Archive / LibriVox catalog ---------- */
 
+// Many Ukrainian recordings on the Archive have no language tag at all: the
+// Ukrainian spelling "аудіокнига" (Russian: "аудиокнига") or "українською" in
+// the title, subjects or description marks them reliably.
+const UK_MARKERS = 'title:(аудіокнига OR аудіокниги OR аудіоказка OR українською) OR subject:(аудіокнига OR аудіокниги OR українською OR "українська література")'
+  + ' OR description:(аудіокнига OR аудіокниги OR "українською мовою" OR "слухаємо українське")';
 const LANG_QUERY = {
-  uk: 'language:(Ukrainian OR ukr OR "українська")',
+  uk: `(language:(Ukrainian OR ukr OR uk OR українська OR Українська) OR ${UK_MARKERS})`,
   ru: 'language:(Russian OR rus OR "русский")',
   en: 'language:(English OR eng)',
 };
+const AUDIOBOOK_QUERY = '(collection:(librivoxaudio OR audio_bookspoetry OR audioboo_ru OR hifidelity_audiobooks)'
+  + ' OR subject:(audiobook OR audiobooks OR аудиокнига OR аудиокниги OR аудіокнига OR аудіокниги OR оповідання OR казки OR поезія OR вірші OR роман)'
+  + ' OR title:(audiobook OR аудиокнига OR аудіокнига OR аудіокниги))';
 
-async function catalogSearch({ query = '', lang = '', source = 'librivox', page = 1, author = '' }) {
+function catalogQuery({ query = '', lang = '', source = 'librivox', author = '' }) {
   const parts = ['mediatype:audio'];
-  if (source === 'librivox') parts.push('collection:librivoxaudio');
-  else parts.push('(collection:librivoxaudio OR collection:audio_bookspoetry OR subject:audiobook OR subject:"аудиокнига" OR subject:"аудіокнига")');
+  parts.push(source === 'librivox' ? 'collection:librivoxaudio' : AUDIOBOOK_QUERY);
   if (query.trim()) {
     const q = query.trim().replace(/[()"]/g, ' ');
     parts.push(`(title:(${q}) OR creator:(${q}))`);
   }
-  if (author) parts.push(`creator:(${author})`);
+  // authors are often only in the title ("Олександр Довженко. Зачарована Десна")
+  if (author) parts.push(`(creator:(${author}) OR title:(${author}))`);
   if (LANG_QUERY[lang]) parts.push(LANG_QUERY[lang]);
-  const params = new URLSearchParams({ q: parts.join(' AND '), rows: '40', page: String(page), output: 'json', 'sort[]': 'downloads desc' });
+  return parts.join(' AND ');
+}
+
+async function catalogSearch({ query = '', lang = '', source = 'librivox', page = 1, author = '' }) {
+  const q = catalogQuery({ query, lang, source, author });
+  const params = new URLSearchParams({ q, rows: '40', page: String(page), output: 'json', 'sort[]': 'downloads desc' });
   for (const f of ['identifier', 'title', 'creator', 'language', 'downloads', 'runtime', 'description']) params.append('fl[]', f);
   const data = await getJSON('https://archive.org/advancedsearch.php?' + params);
   const docs = data.response?.docs || [];
@@ -217,5 +230,5 @@ async function fetchBuffer(url) {
   return Buffer.from(await r.arrayBuffer());
 }
 
-module.exports = { getText, getJSON, catalogSearch, catalogItem, downloadBook, cancelDownload, fetchFeed, searchMeta, fetchBuffer, safeName, hash };
+module.exports = { catalogQuery, getText, getJSON, catalogSearch, catalogItem, downloadBook, cancelDownload, fetchFeed, searchMeta, fetchBuffer, safeName, hash };
 

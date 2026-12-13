@@ -90,6 +90,10 @@ function createWindow() {
     title: 'Audiora',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
+    // the app's own top bar is the title bar; Windows keeps its native
+    // minimize / maximize / close buttons, painted in the theme's colours
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#121317', symbolColor: '#a4a8b4', height: 56 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -221,6 +225,14 @@ if (!app.requestSingleInstanceLock()) {
       if (r.canceled || !r.filePath) return null;
       await fsp.writeFile(r.filePath, img.toPNG());
       return r.filePath;
+    });
+    ipcMain.on('win:titlebar', (_e, o) => {
+      const hex = (c) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : undefined);
+      const height = Math.round(Number(o?.height));
+      if (!win || win.isDestroyed() || !win.setTitleBarOverlay) return;
+      try {
+        win.setTitleBarOverlay({ color: hex(o?.color), symbolColor: hex(o?.symbol), height: height >= 28 && height <= 160 ? height : undefined });
+      } catch { /* not supported on this platform */ }
     });
     ipcMain.on('win:fullscreen', (_e, v) => { if (win) win.setFullScreen(v === undefined ? !win.isFullScreen() : !!v); });
     ipcMain.handle('app:reload', () => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); });

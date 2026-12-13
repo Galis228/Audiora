@@ -60,6 +60,8 @@ function updateUI(force) {
   const p = book.duration ? tm / book.duration : 0;
   $('#barFill').style.width = p * 100 + '%';
   $('#bookFill').style.width = p * 100 + '%';
+  // when the seek bar already spans the whole book, a second bar would only repeat it
+  $('.book-progress').classList.toggle('same', bookMode && $('#abMark').hidden);
   const leftBook = (book.duration - tm) / rate;
   let prog = t('Прослушано {p}% · осталось {x}', { p: Math.floor(p * 100), x: fmtLong(leftBook) });
   if (rate !== 1) prog += ' ' + t('(при {x})', { x: fmtSpeed(rate) });

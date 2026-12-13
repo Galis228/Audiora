@@ -55,15 +55,15 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 // items to the DOM rather than to ytInitialData).
 const DOM_VIDEOS_SCRIPT = `(() => {
   const out = [], seen = new Set();
-  const parseLen = (s) => String(s || '').trim().split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
-  document.querySelectorAll('ytd-playlist-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer').forEach((el) => {
-    const a = el.querySelector('a#video-title, a#video-title-link, a[href*="watch?v="]');
-    if (!a) return;
-    const m = /[?&]v=([\\w-]{11})/.exec(a.href);
+  const parseLen = (s) => { const m = /\\d+(?::\\d{2}){1,2}/.exec(String(s || '')); return m ? m[0].split(':').reduce((a, x) => a * 60 + (+x || 0), 0) : 0; };
+  document.querySelectorAll('ytd-playlist-video-renderer, ytd-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer, yt-lockup-view-model').forEach((el) => {
+    const link = el.querySelector('a[href*="watch?v="]');
+    const m = link && /[?&]v=([\\w-]{11})/.exec(link.href);
     if (!m || seen.has(m[1])) return;
     seen.add(m[1]);
-    const len = el.querySelector('ytd-thumbnail-overlay-time-status-renderer, .badge-shape-wiz__text, badge-shape');
-    out.push({ id: m[1], title: (a.getAttribute('title') || a.textContent || '').trim(), duration: parseLen(len && len.textContent) });
+    const t = el.querySelector('a#video-title, a#video-title-link, .yt-lockup-metadata-view-model__title, h3 a, h3');
+    const len = el.querySelector('ytd-thumbnail-overlay-time-status-renderer, .yt-badge-shape__text, .badge-shape-wiz__text, badge-shape');
+    out.push({ id: m[1], title: ((t && (t.getAttribute('title') || t.textContent)) || '').trim(), duration: parseLen(len && len.textContent) });
   });
   return out;
 })()`;
@@ -119,21 +119,29 @@ const CHANNEL_SCRIPT = `(() => {
   return { channelId: md.externalId, title: md.title || '', description: md.description || '', avatar: av.length ? av[av.length - 1].url : '' };
 })()`;
 
+// YouTube serves playlist items either as playlistVideoRenderer (older layout)
+// or as lockupViewModel (current layout); read both.
 const PLAYLIST_SCRIPT = `(() => {
   const data = window.ytInitialData;
   if (!data) return null;
   const out = [], seen = new Set();
   const txt = (t) => t ? (t.simpleText || (t.runs || []).map(r => r.text).join('') || t.content || '') : '';
-  const parseLen = (s) => String(s || '').split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
+  const parseLen = (s) => { const m = /\\d+(?::\\d{2}){1,2}/.exec(String(s || '')); return m ? m[0].split(':').reduce((a, x) => a * 60 + (+x || 0), 0) : 0; };
+  const add = (id, title, duration) => { if (id && !seen.has(id)) { seen.add(id); out.push({ id, title, duration }); } };
   (function walk(o, depth) {
     if (!o || typeof o !== 'object' || depth > 40) return;
     const r = o.playlistVideoRenderer;
-    if (r && r.videoId && !seen.has(r.videoId)) {
-      seen.add(r.videoId);
-      out.push({ id: r.videoId, title: txt(r.title), duration: +r.lengthSeconds || parseLen(txt(r.lengthText)) });
+    if (r && r.videoId) add(r.videoId, txt(r.title), +r.lengthSeconds || parseLen(txt(r.lengthText)));
+    const l = o.lockupViewModel;
+    if (l && l.contentId && (!l.contentType || l.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO')) {
+      const md = l.metadata && l.metadata.lockupMetadataViewModel;
+      const badge = /"thumbnailBadgeViewModel":\\{"text":"([^"]+)"/.exec(JSON.stringify(l.contentImage || {}));
+      add(l.contentId, txt(md && md.title), parseLen(badge && badge[1]));
+      return;
     }
     for (const k in o) walk(o[k], depth + 1);
   })(data, 0);
+  if (!out.length) out.push(...${DOM_VIDEOS_SCRIPT});
   const md = (data.metadata && data.metadata.playlistMetadataRenderer) || {};
   const hdr = JSON.stringify(data.header || {});
   const owner = (/"ownerText":\\{"runs":\\[\\{"text":"([^"]+)"/.exec(hdr) || [])[1] || '';
@@ -164,6 +172,59 @@ async function info(input) {
     type: 'playlist', listId: p.id, title: pl.title || 'YouTube', author: pl.author, description: pl.description,
     cover: `https://i.ytimg.com/vi/${pl.videos[0].id}/hqdefault.jpg`, videos: pl.videos,
   };
+}
+
+// Search results: videos (videoRenderer) and playlists (lockupViewModel /
+// playlistRenderer), with author and thumbnail for the catalog grid.
+const SEARCH_SCRIPT = `(() => {
+  const data = window.ytInitialData;
+  if (!data) return null;
+  const out = [], seen = new Set();
+  const txt = (t) => t ? (t.simpleText || (t.runs || []).map(r => r.text).join('') || t.content || '') : '';
+  const parseLen = (s) => { const m = /\\d+(?::\\d{2}){1,2}/.exec(String(s || '')); return m ? m[0].split(':').reduce((a, x) => a * 60 + (+x || 0), 0) : 0; };
+  (function walk(o, depth) {
+    if (!o || typeof o !== 'object' || depth > 40) return;
+    const v = o.videoRenderer;
+    if (v && v.videoId && !seen.has(v.videoId)) {
+      seen.add(v.videoId);
+      out.push({ kind: 'video', id: v.videoId, title: txt(v.title), author: txt(v.ownerText || v.longBylineText), duration: parseLen(txt(v.lengthText)) });
+      return;
+    }
+    const p = o.playlistRenderer;
+    if (p && p.playlistId && !seen.has(p.playlistId)) {
+      seen.add(p.playlistId);
+      out.push({ kind: 'playlist', id: p.playlistId, title: txt(p.title), author: txt(p.shortBylineText || p.longBylineText), count: +p.videoCount || 0,
+        thumb: (/"url":"(https:[^"]+)"/.exec(JSON.stringify(p.thumbnails || p.thumbnail || {})) || [])[1] || '' });
+      return;
+    }
+    const l = o.lockupViewModel;
+    if (l && l.contentId && l.contentType === 'LOCKUP_CONTENT_TYPE_PLAYLIST' && !seen.has(l.contentId)) {
+      seen.add(l.contentId);
+      const js = JSON.stringify(l);
+      const md = l.metadata && l.metadata.lockupMetadataViewModel;
+      const parts = (/"metadataParts":\\[\\{"text":\\{"content":"([^"]+)"/.exec(js) || [])[1] || '';
+      const badge = (/"thumbnailBadgeViewModel":\\{"text":"([^"]+)"/.exec(js) || [])[1] || '';
+      out.push({ kind: 'playlist', id: l.contentId, title: txt(md && md.title), author: parts, count: parseInt(String(badge).replace(/\\D/g, ''), 10) || 0,
+        thumb: (/"url":"(https:[^"]+)"/.exec(JSON.stringify(l.contentImage || {})) || [])[1] || '' });
+      return;
+    }
+    for (const k in o) walk(o[k], depth + 1);
+  })(data, 0);
+  return { videos: out };
+})()`;
+
+const SEARCH_HINT = { uk: 'аудіокнига', ru: 'аудиокнига', en: 'audiobook' };
+
+async function search({ query = '', lang = '' } = {}) {
+  const hint = SEARCH_HINT[lang] || 'audiobook';
+  const q = /аудіо|аудио|audio/i.test(query) ? query : `${query} ${hint}`.trim();
+  const hl = lang === 'uk' ? 'uk' : lang === 'en' ? 'en' : 'ru';
+  const r = await scrape(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&hl=${hl}`, SEARCH_SCRIPT, 60000, { scrollMax: 80 });
+  return r.videos
+    // audiobooks are long: drop clips, trailers and shorts (unknown length is kept)
+    .filter((v) => v.kind === 'playlist' || !v.duration || v.duration >= 8 * 60)
+    .map((v) => ({ ...v, thumb: v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+      url: v.kind === 'playlist' ? `https://www.youtube.com/playlist?list=${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }));
 }
 
 /* ---------- player ---------- */
@@ -263,4 +324,4 @@ async function command(op, val) {
 function init(sender) { send = sender; }
 function shutdown() { command('stop'); }
 
-module.exports = { info, command, init, parseUrl, shutdown };
+module.exports = { search, info, command, init, parseUrl, shutdown };

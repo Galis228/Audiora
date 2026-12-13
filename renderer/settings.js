@@ -58,6 +58,17 @@ function applyAppearance() {
   $$('#nav [data-view]').forEach((b) => { if (b.dataset.view !== 'library') b.hidden = tabs[b.dataset.view] === false; });
   if (typeof view !== 'undefined' && view !== 'library' && tabs[view] === false && $('#nav')) setView('library');
   sendState?.(true);
+  paintTitleBar();
+}
+
+// The window's own buttons (minimize / maximize / close) sit over the top bar:
+// give them the theme's background, its muted text colour and the bar's height.
+function paintTitleBar() {
+  const cs = getComputedStyle(document.body);
+  const ctx = document.createElement('canvas').getContext('2d');
+  const hex = (v) => { ctx.fillStyle = '#000'; ctx.fillStyle = v.trim() || '#000'; return ctx.fillStyle; };
+  const zoom = clamp(S('zoom'), 70, 160) / 100;
+  api.setTitleBar({ color: hex(cs.getPropertyValue('--bg')), symbol: hex(cs.getPropertyValue('--muted')), height: (parseFloat(cs.getPropertyValue('--top-h')) || 56) * zoom });
 }
 
 /* ================= side effects of changes ================= */

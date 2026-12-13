@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('api', {
   getZoom: () => webFrame.getZoomFactor(),
   systemIdle: () => ipcRenderer.invoke('system:idle'),
   setFullScreen: (v) => ipcRenderer.send('win:fullscreen', v),
+  setTitleBar: (o) => ipcRenderer.send('win:titlebar', o),
 
   onScanProgress: on('scan-progress'),
   onOpenPaths: on('open-paths'),
@@ -64,6 +65,7 @@ contextBridge.exposeInMainWorld('api', {
   yt: {
     info: (url) => ipcRenderer.invoke('yt:info', url),
     parse: (url) => ipcRenderer.invoke('yt:parse', url),
+    search: (q) => ipcRenderer.invoke('yt:search', q),
     cmd: (op, val) => ipcRenderer.send('yt:cmd', op, val),
     onState: on('yt:state'),
     onVideoVisible: on('yt:video-visible'),

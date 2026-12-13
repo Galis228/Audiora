@@ -8,6 +8,13 @@ const CLASSICS = {
     ['Марко Вовчок', 'Вовчок OR Vovchok'], ['Ольга Кобилянська', 'Кобилянська OR Kobylianska'], ['Панас Мирний', 'Мирний OR Myrnyi OR Myrny'],
     ['Іван Котляревський', 'Котляревський OR Kotliarevsky'], ['Григорій Квітка-Основ\'яненко', 'Квітка OR Kvitka'],
     ['Василь Стефаник', 'Стефаник OR Stefanyk'], ['Пантелеймон Куліш', 'Куліш OR Kulish'],
+    ['Леонід Глібов', 'Глібов OR Глiбов OR Glibov'], ['Олена Пчілка', 'Пчілка OR Pchilka'], ['Борис Грінченко', 'Грінченко OR Hrinchenko'],
+    ['Іван Карпенко-Карий', 'Карпенко OR Karpenko'], ['Олександр Довженко', 'Довженко OR Dovzhenko'], ['Остап Вишня', '"Остап Вишня" OR Vyshnia'],
+    ['Валер\'ян Підмогильний', 'Підмогильний OR Pidmohylnyi'], ['Микола Хвильовий', 'Хвильовий OR Khvylovy'],
+    ['Володимир Винниченко', 'Винниченко OR Vynnychenko'], ['Іван Багряний', 'Багряний OR Bahrianyi'], ['Улас Самчук', 'Самчук OR Samchuk'],
+    ['Михайло Стельмах', 'Стельмах OR Stelmakh'], ['Григір Тютюнник', 'Тютюнник OR Tiutiunnyk'], ['Олесь Гончар', '"Олесь Гончар" OR Honchar'],
+    ['Павло Тичина', 'Тичина OR Tychyna'], ['Василь Стус', 'Стус OR Stus'], ['Ліна Костенко', 'Костенко OR Kostenko'],
+    ['Всеволод Нестайко', 'Нестайко OR Nestaiko'], ['Українські народні казки', '"народні казки" OR "Ukrainian Folk Tales"'],
   ],
   ru: [
     ['Александр Пушкин', 'Пушкин OR Pushkin'], ['Николай Гоголь', 'Гоголь OR Gogol'], ['Лев Толстой', 'Толстой OR Tolstoy'],
@@ -21,13 +28,15 @@ const CLASSICS = {
   ],
 };
 
-const cat = { query: '', lang: null, source: null, author: '', authorLabel: '', page: 1, items: [], total: 0, loading: false, inited: false };
+const cat = { query: '', lang: null, source: null, author: '', authorLabel: '', page: 1, items: [], total: 0, loading: false, inited: false, openGroups: new Set() };
 
 function openCatalog() {
   if (!cat.inited) {
     cat.inited = true;
     cat.lang = S('catalogLang') === 'auto' ? LANG : S('catalogLang');
     cat.source = S('catalogSource');
+    // LibriVox has only a handful of Ukrainian recordings; YouTube has thousands
+    if (cat.lang === 'uk' && cat.source === 'librivox') cat.source = 'youtube';
     $('#catLang').value = cat.lang;
     $$('#catSource button').forEach((b) => b.classList.toggle('active', b.dataset.src === cat.source));
     renderPresets();
@@ -36,17 +45,32 @@ function openCatalog() {
 }
 function renderPresets() {
   const groups = [['uk', 'Українська класика'], ['ru', 'Русская классика'], ['en', 'English classics']];
-  $('#catPresets').innerHTML = groups.map(([l, title]) => `<div class="preset-group"><b>${esc(t(title))}</b>${CLASSICS[l].map(([name, q]) =>
-    `<button class="chip ${cat.author === q ? 'on' : ''}" data-q="${esc(q)}" data-l="${l}" data-name="${esc(name)}">${esc(name)}</button>`).join('')}</div>`).join('');
+  const SHOWN = 12; // long lists fold behind an "N more" chip
+  $('#catPresets').innerHTML = groups.map(([l, title]) => {
+    const list = CLASSICS[l];
+    const open = cat.openGroups.has(l) || list.slice(SHOWN).some(([, q]) => q === cat.author);
+    const shown = open ? list : list.slice(0, SHOWN);
+    const fold = list.length > SHOWN ? `<button class="chip more" data-fold="${l}">${esc(open ? t('Свернуть') : t('Ещё {n}', { n: list.length - SHOWN }))}</button>` : '';
+    return `<div class="preset-group"><b>${esc(t(title))}</b>${shown.map(([name, q]) =>
+      `<button class="chip ${cat.author === q ? 'on' : ''}" data-q="${esc(q)}" data-l="${l}" data-name="${esc(name)}">${esc(name)}</button>`).join('')}${fold}</div>`;
+  }).join('');
 }
 $('#catPresets').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fold]');
+  if (f) {
+    const l = f.dataset.fold;
+    if (cat.openGroups.has(l)) cat.openGroups.delete(l); else cat.openGroups.add(l);
+    renderPresets();
+    return;
+  }
   const b = e.target.closest('[data-q]');
   if (!b) return;
   if (cat.author === b.dataset.q) { cat.author = ''; cat.authorLabel = ''; } else {
     cat.author = b.dataset.q;
     cat.authorLabel = b.dataset.name;
-    cat.source = 'archive'; // many classics are outside LibriVox
-    $$('#catSource button').forEach((x) => x.classList.toggle('active', x.dataset.src === 'archive'));
+    // many classics are outside LibriVox; Ukrainian ones are mostly on YouTube
+    if (cat.source === 'librivox') cat.source = b.dataset.l === 'uk' ? 'youtube' : 'archive';
+    $$('#catSource button').forEach((x) => x.classList.toggle('active', x.dataset.src === cat.source));
   }
   cat.query = '';
   $('#catSearch').value = '';
@@ -60,7 +84,14 @@ $('#catSource').addEventListener('click', (e) => {
   $$('#catSource button').forEach((x) => x.classList.toggle('active', x === b));
   catalogSearch();
 });
-$('#catLang').addEventListener('change', (e) => { cat.lang = e.target.value; catalogSearch(); });
+$('#catLang').addEventListener('change', (e) => {
+  cat.lang = e.target.value;
+  if (cat.lang === 'uk' && cat.source === 'librivox') {
+    cat.source = 'youtube';
+    $$('#catSource button').forEach((x) => x.classList.toggle('active', x.dataset.src === 'youtube'));
+  }
+  catalogSearch();
+});
 $('#catSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') catalogQuery(e.target.value.trim()); });
 $('#catGo').addEventListener('click', () => catalogQuery($('#catSearch').value.trim()));
 $('#catMore').addEventListener('click', () => { cat.page++; catalogSearch(true); });
@@ -81,7 +112,8 @@ async function catalogSearch(more = false) {
   cat.loading = true;
   $('#catStatus').innerHTML = `<span class="spinner"></span> ${esc(t('Поиск…'))}`;
   $('#catMore').hidden = true;
-  const r = await api.catalog.search({ query: cat.query, lang: cat.lang, source: cat.source, page: cat.page, author: cat.author });
+  const r = cat.source === 'youtube' ? await youtubeSearch()
+    : await api.catalog.search({ query: cat.query, lang: cat.lang, source: cat.source, page: cat.page, author: cat.author });
   if (req !== catReq) return;
   cat.loading = false;
   if (!r || r.error) {
@@ -103,10 +135,23 @@ async function catalogSearch(more = false) {
   renderCatalog();
 }
 
+const YT_DEFAULT_QUERY = { uk: 'українська література', ru: 'классика', en: 'classic' };
+async function youtubeSearch() {
+  const query = cat.query || (cat.author && cat.authorLabel) || YT_DEFAULT_QUERY[cat.lang] || 'classic';
+  const r = await api.yt.search({ query, lang: cat.lang });
+  if (!r || r.error) return r;
+  const items = r.map((v) => ({
+    ...v, yt: true, cover: v.thumb,
+    runtime: v.kind === 'playlist' ? (v.count ? pl(v.count, 'chapter') : '') : v.duration ? fmtLong(v.duration) : '',
+  }));
+  return { items, total: items.length };
+}
+const ytBookId = (it) => 'yt-' + hashId(it.kind + it.id);
+
 function renderCatalog() {
   const grid = $('#catGrid');
   grid.innerHTML = cat.items.map((it, i) => {
-    const inLib = lib.books.some((b) => b.catalogId === it.id);
+    const inLib = lib.books.some((b) => (it.yt ? b.id === ytBookId(it) : b.catalogId === it.id));
     return `<button class="card" data-i="${i}"><div class="cover" style="background-image:${cssUrl(it.cover)}"></div>
       ${inLib ? `<span class="badge done">✓ ${esc(t('В библиотеке'))}</span>` : it.runtime ? `<span class="badge">${esc(it.runtime)}</span>` : ''}
       <div class="t">${esc(it.title)}</div><div class="a">${esc(it.author || '')}</div></button>`;
@@ -114,7 +159,17 @@ function renderCatalog() {
 }
 $('#catGrid').addEventListener('click', (e) => {
   const c = e.target.closest('[data-i]');
-  if (c) openCatalogItem(cat.items[+c.dataset.i]);
+  if (!c) return;
+  const it = cat.items[+c.dataset.i];
+  if (!it.yt) return openCatalogItem(it);
+  const have = lib.books.find((b) => b.id === ytBookId(it));
+  if (have) { openBook(have, true); showPlayer(); return; }
+  // same flow as "Add by link": progress in the dialog, then the book is in the library
+  $('#urlInput').value = it.url;
+  $('#urlStatus').textContent = '';
+  $('#urlChoice').hidden = true;
+  openModal('urlDialog');
+  addFromUrl(it.url, true);
 });
 
 let catItem = null;

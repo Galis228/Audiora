@@ -208,7 +208,7 @@ const SETTINGS = [
 
   { id: 'online', title: 'Интернет', icon: 'globe', items: [
     { key: 'catalogLang', type: 'select', label: 'Язык каталога по умолчанию', def: 'auto', options: [['auto', 'Как язык интерфейса'], ['', 'Все языки'], ['uk', 'Українська'], ['ru', 'Русский'], ['en', 'English']] },
-    { key: 'catalogSource', type: 'select', label: 'Источник каталога', def: 'librivox', options: [['librivox', 'LibriVox'], ['archive', 'Весь Internet Archive']] },
+    { key: 'catalogSource', type: 'select', label: 'Источник каталога', def: 'librivox', options: [['librivox', 'LibriVox'], ['archive', 'Весь Internet Archive'], ['youtube', 'YouTube']] },
     { key: 'ytVideo', type: 'bool', label: 'Показывать окно с видео YouTube', def: false },
     { key: 'feedRefresh', type: 'select', label: 'Проверять новые выпуски подкастов и каналов', def: 360, num: true, options: [[0, 'Только вручную'], [60, 'Каждый час'], [360, 'Каждые 6 часов'], [1440, 'Раз в день']] },
   ] },

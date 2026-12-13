@@ -143,6 +143,7 @@ function init(mainWindow) {
   ipcMain.handle('cover:from-buffer', safe((id, buf) => saveCoverBuffer(id, buf)));
 
   ipcMain.handle('yt:info', safe((url) => youtube.info(url)));
+  ipcMain.handle('yt:search', safe((q) => youtube.search(q)));
   ipcMain.handle('yt:parse', (_e, url) => youtube.parseUrl(url));
   ipcMain.on('yt:cmd', (_e, op, val) => { youtube.command(op, val); });
 

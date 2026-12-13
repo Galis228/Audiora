@@ -191,7 +191,7 @@ YouTube и подкасты | YouTube і подкасти | YouTube and podcasts
 Бесплатные книги | Безкоштовні книжки | Free books
 Добавить по ссылке | Додати за посиланням | Add from a link
 Бесплатные аудиокниги | Безкоштовні аудіокнижки | Free audiobooks
-Классика в общественном достоянии из LibriVox и Internet Archive. Можно слушать онлайн или скачать. | Класика в суспільному надбанні з LibriVox та Internet Archive. Можна слухати онлайн або завантажити. | Public-domain classics from LibriVox and Internet Archive. Listen online or download.
+Классика из LibriVox и Internet Archive и аудиокниги с YouTube. Можно слушать онлайн, а книги из архивов — ещё и скачать. | Класика з LibriVox та Internet Archive і аудіокниги з YouTube. Можна слухати онлайн, а книжки з архівів — ще й завантажити. | Classics from LibriVox and Internet Archive, plus audiobooks from YouTube. Listen online; archive books can also be downloaded.
 Автор или название | Автор або назва | Author or title
 Показать ещё | Показати ще | Show more
 Последние 30 дней | Останні 30 днів | Last 30 days
@@ -263,3 +263,5 @@ https://www.youtube.com/@канал или https://…/feed.xml | https://www.yo
 Отпустите, чтобы добавить | Відпустіть, щоб додати | Drop to add
 Папки, аудио, EPUB, FB2, TXT, ZIP, ссылки | Теки, аудіо, EPUB, FB2, TXT, ZIP, посилання | Folders, audio, EPUB, FB2, TXT, ZIP, links
 Попробовать снова | Спробувати знову | Try again
+Ещё {n} | Ще {n} | {n} more
+Свернуть | Згорнути | Show less

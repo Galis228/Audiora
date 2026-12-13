@@ -214,12 +214,16 @@ const Local = {
   },
   play() {
     FX.init(audioEl);
+    if (this.pending) this.pending.autoplay = true;
     if (FX.ctx.state === 'suspended') FX.ctx.resume();
     FX.fadeIn();
     return audioEl.play().catch((e) => emit('error', { message: e.message }));
   },
-  pause() { audioEl.pause(); },
-  get paused() { return audioEl.paused; },
+  // While the next file is still loading, the element reports "paused" even
+  // when playback is about to start: answer with the intent instead, so a
+  // second seek during the load keeps playing (and a pause cancels autoplay).
+  pause() { if (this.pending) this.pending.autoplay = false; audioEl.pause(); },
+  get paused() { return this.pending ? !this.pending.autoplay : audioEl.paused; },
   get time() { return this.pending ? this.pending.time : audioEl.currentTime || 0; },
   set time(v) { if (this.pending) this.pending.time = v; else audioEl.currentTime = Math.max(0, v); },
   get duration() { return isFinite(audioEl.duration) ? audioEl.duration : 0; },
